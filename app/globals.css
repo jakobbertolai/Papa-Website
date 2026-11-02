@@ -91,7 +91,15 @@ button:focus-visible {
   cursor: pointer;
 }
 
+.header-call { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-weight: 700; text-decoration: none; white-space: nowrap; transition: color 150ms ease; }
+.header-call-label { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .header-call:hover { color: var(--ink); }
+}
+
 .mobile-menu { display: none; }
+.mobile-menu .mobile-menu-call { color: var(--accent); font-size: 1.1rem; }
+.mobile-menu-address { margin: .6rem 0 0; color: var(--ink-soft); font-size: .9rem; }
 
 main { overflow: hidden; }
 .page-intro { width: var(--page); margin: 0 auto; padding: 4.8rem 0 2.75rem; }
@@ -216,6 +224,8 @@ h3 { font-family: Arial, Helvetica, sans-serif; font-size: 1.1rem; font-weight: 
 
 .contact-panel { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center; padding: 1.5rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .contact-panel p { margin: .25rem 0 0; color: var(--ink-soft); }
+.contact-panel h2 { font-family: Arial, Helvetica, sans-serif; font-size: 1.1rem; font-weight: 700; letter-spacing: 0; }
+.call-panel-section { width: var(--page); margin: 0 auto; padding: 0 0 5rem; }
 .contact-map { display: block; width: 100%; height: auto; margin-top: 1.5rem; border: 1px solid var(--line); }
 .contact-location-section { padding-top: 3rem; }
 .practice-contact-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, .95fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
@@ -251,6 +261,10 @@ h3 { font-family: Arial, Helvetica, sans-serif; font-size: 1.1rem; font-weight: 
   .menu-button { display: inline-flex; }
   .mobile-menu { position: absolute; top: 100%; left: 0; right: 0; margin: 0; padding: .4rem 1rem 1rem; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 12px 20px rgba(23, 47, 64, .08); }
   .mobile-menu[data-open="true"] { display: grid; gap: .15rem; }
+  .header-inner { gap: .6rem; }
+  .header-call { border: 1px solid var(--accent); padding: .5rem .85rem; }
+  .header-call-number { display: none; }
+  .header-call-label { display: inline; }
   .mobile-menu a { padding: .68rem 0; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 700; text-decoration: none; }
   .mobile-menu .language-mobile { color: var(--accent); }
   .two-column, .page-grid { grid-template-columns: 1fr; }

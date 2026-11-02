@@ -120,6 +120,10 @@ function Header({ language, page }: PageProps) {
             {languageLabel}
           </a>
         </nav>
+        <a className="header-call" href={phoneHref} aria-label={text.call}>
+          <span className="header-call-number">0473 661012</span>
+          <span className="header-call-label">{language === "de" ? "Anrufen" : "Chiama"}</span>
+        </a>
         <button
           ref={menuButtonRef}
           className="menu-button"
@@ -141,6 +145,8 @@ function Header({ language, page }: PageProps) {
         <a className="language-mobile" href={routes[languageTarget][page]} lang={languageTarget}>
           {languageLabel}
         </a>
+        <a className="mobile-menu-call" href={phoneHref} onClick={() => setMenuOpen(false)}>0473 661012</a>
+        <p className="mobile-menu-address">Otto-Huber-Straße 45, 39012 Meran</p>
       </nav>
     </header>
   );
@@ -190,6 +196,25 @@ function Location({ language, variant = "dark" }: Pick<PageProps, "language"> & 
       <a className="button" href={mapUrl} target="_blank" rel="noreferrer">
         {text.map}
       </a>
+    </section>
+  );
+}
+
+function CallPanel({ language }: Pick<PageProps, "language">) {
+  const de = language === "de";
+  return (
+    <section className="call-panel-section" aria-label={de ? "Termin vereinbaren" : "Fissare un appuntamento"}>
+      <div className="contact-panel">
+        <div>
+          <h2>{de ? "Sekretariat" : "Segreteria"}</h2>
+          <p>
+            {de
+              ? "Für Termine und organisatorische Fragen wenden Sie sich bitte telefonisch an das Sekretariat."
+              : "Per appuntamenti e questioni organizzative, contattate telefonicamente la segreteria."}
+          </p>
+        </div>
+        <a className="phone-link" href={phoneHref}>0473 661012</a>
+      </div>
     </section>
   );
 }
@@ -296,6 +321,7 @@ function Services({ language }: Pick<PageProps, "language">) {
           ))}
         </div>
       </section>
+      <CallPanel language={language} />
     </>
   );
 }
@@ -322,6 +348,7 @@ function Practice({ language }: Pick<PageProps, "language">) {
       <section className="page-grid single-column">
         <Location language={language} />
       </section>
+      <CallPanel language={language} />
     </>
   );
 }
@@ -372,6 +399,7 @@ function About({ language }: Pick<PageProps, "language">) {
           ))}
         </ol>
       </section>
+      <CallPanel language={language} />
     </>
   );
 }
