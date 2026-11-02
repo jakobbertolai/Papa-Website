@@ -251,6 +251,14 @@ h3 { font-family: Arial, Helvetica, sans-serif; font-size: 1.1rem; font-weight: 
 .legal-row p { max-width: 44rem; margin: .55rem 0 0; color: var(--ink-soft); }
 .legal-alert { border-left: .2rem solid var(--accent); padding-left: 1.1rem; }
 
+.notfound { width: var(--page); margin: 0 auto; padding: 5rem 0; text-align: center; }
+.notfound-inner { max-width: 40rem; margin: 0 auto; }
+.notfound-code { color: var(--accent); font-weight: 700; letter-spacing: .1em; }
+.notfound .intro-copy { margin-left: auto; margin-right: auto; }
+.notfound .button-row { justify-content: center; }
+.notfound-call { margin-top: 2rem; }
+.notfound-meta { margin-top: 1.5rem; color: var(--ink-soft); font-size: .9rem; }
+
 @media (max-width: 760px) {
   :root { --page: min(100% - 2rem, 1120px); }
   .header-inner { min-height: 4.25rem; }

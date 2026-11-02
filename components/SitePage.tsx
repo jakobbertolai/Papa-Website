@@ -146,13 +146,14 @@ function Header({ language, page }: PageProps) {
           {languageLabel}
         </a>
         <a className="mobile-menu-call" href={phoneHref} onClick={() => setMenuOpen(false)}>0473 661012</a>
-        <p className="mobile-menu-address">Otto-Huber-Straße 45, 39012 Meran</p>
+        <p className="mobile-menu-address">Otto-Huber-Straße 45, 39012 {language === "de" ? "Meran" : "Merano"}</p>
       </nav>
     </header>
   );
 }
 
 function Footer({ language }: Pick<PageProps, "language">) {
+  const de = language === "de";
   const text = labels[language];
   return (
     <footer className="site-footer">
@@ -163,7 +164,7 @@ function Footer({ language }: Pick<PageProps, "language">) {
           {text.footer}
         </div>
         <div>
-          Otto-Huber-Straße 45, 39012 Meran
+          Otto-Huber-Straße 45, 39012 {de ? "Meran" : "Merano"}
           <br />
           <a href={phoneHref}>0473 661012</a>
         </div>
@@ -183,14 +184,15 @@ function PhotoPlaceholder({ language }: Pick<PageProps, "language">) {
 }
 
 function Location({ language, variant = "dark" }: Pick<PageProps, "language"> & { variant?: "dark" | "light" }) {
+  const de = language === "de";
   const text = labels[language];
   return (
     <section className={`location-block location-block--${variant}`} aria-labelledby="location-title">
-      <h2 id="location-title">Meran</h2>
+      <h2 id="location-title">{de ? "Meran" : "Merano"}</h2>
       <p>
         Otto-Huber-Straße 45
         <br />
-        39012 Meran
+        39012 {de ? "Meran" : "Merano"}
       </p>
       <p>{language === "de" ? "Barrierefreier Zugang" : "Accesso senza barriere"}</p>
       <a className="button" href={mapUrl} target="_blank" rel="noreferrer">
@@ -545,10 +547,10 @@ export default function SitePage({ language, page }: PageProps) {
   }
 
   return (
-    <>
+    <div className="site-root" lang={language}>
       <Header language={language} page={page} />
       <main id="content">{content}</main>
       <Footer language={language} />
-    </>
+    </div>
   );
 }

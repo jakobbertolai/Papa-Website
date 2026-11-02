@@ -1,0 +1,95 @@
+import type { Metadata } from "next";
+
+// Server-side metadata helper for the per-page <title>, description and
+// hreflang alternates. The routes map is duplicated from SitePage.tsx on
+// purpose: SitePage is a client component ("use client"), and metadata is
+// evaluated on the server at build time, so this module stays server-safe.
+// Keep the two route maps in sync when URLs change.
+
+type Language = "de" | "it";
+type PageName =
+  | "home"
+  | "services"
+  | "practice"
+  | "about"
+  | "contact"
+  | "imprint"
+  | "privacy";
+
+const routes: Record<Language, Record<PageName, string>> = {
+  de: {
+    home: "/",
+    services: "/leistungen",
+    practice: "/praxis",
+    about: "/dr-bertol",
+    contact: "/kontakt",
+    imprint: "/impressum",
+    privacy: "/datenschutz",
+  },
+  it: {
+    home: "/it",
+    services: "/it/prestazioni",
+    practice: "/it/studio",
+    about: "/it/dr-bertol",
+    contact: "/it/contatto",
+    imprint: "/it/note-legali",
+    privacy: "/it/privacy",
+  },
+};
+
+const titles: Record<Language, Record<PageName, string>> = {
+  de: {
+    home: "Dr. Erich Bertol – Facharzt für Orthopädie in Meran",
+    services: "Leistungen – Dr. Erich Bertol, Orthopädie Meran",
+    practice: "Praxis – Dr. Erich Bertol, Meran",
+    about: "Dr. Erich Bertol – Facharzt für Orthopädie",
+    contact: "Kontakt – Praxis Dr. Erich Bertol, Meran",
+    imprint: "Impressum – Dr. Erich Bertol",
+    privacy: "Datenschutz – Dr. Erich Bertol",
+  },
+  it: {
+    home: "Dr. Erich Bertol – Specialista in ortopedia a Merano",
+    services: "Prestazioni – Dr. Erich Bertol, ortopedia Merano",
+    practice: "Studio – Dr. Erich Bertol, Merano",
+    about: "Dr. Erich Bertol – Specialista in ortopedia",
+    contact: "Contatti – Studio Dr. Erich Bertol, Merano",
+    imprint: "Note legali – Dr. Erich Bertol",
+    privacy: "Privacy – Dr. Erich Bertol",
+  },
+};
+
+const descriptions: Record<Language, Record<PageName, string>> = {
+  de: {
+    home: "Praxis von Dr. Erich Bertol, Facharzt für Orthopädie in Meran. Konservative Orthopädie; Termine telefonisch über das Sekretariat: 0473 661012.",
+    services: "Behandlungsschwerpunkte der Praxis Dr. Erich Bertol in Meran. Termine über das Sekretariat: 0473 661012.",
+    practice: "Praxis Dr. Erich Bertol in Meran, Otto-Huber-Straße 45. Termine telefonisch über das Sekretariat: 0473 661012.",
+    about: "Werdegang von Dr. Erich Bertol, Facharzt für Orthopädie in Meran.",
+    contact: "Kontakt zur Praxis Dr. Erich Bertol in Meran. Termine telefonisch über das Sekretariat: 0473 661012.",
+    imprint: "Impressum der Praxis Dr. Erich Bertol, Meran.",
+    privacy: "Datenschutzhinweise der Praxis Dr. Erich Bertol, Meran.",
+  },
+  it: {
+    home: "Studio del Dr. Erich Bertol, specialista in ortopedia a Merano. Ortopedia conservativa; appuntamenti telefonici tramite la segreteria: 0473 661012.",
+    services: "Ambiti di trattamento dello studio del Dr. Erich Bertol a Merano. Appuntamenti tramite la segreteria: 0473 661012.",
+    practice: "Studio del Dr. Erich Bertol a Merano, Otto-Huber-Straße 45. Appuntamenti telefonici tramite la segreteria: 0473 661012.",
+    about: "Percorso professionale del Dr. Erich Bertol, specialista in ortopedia a Merano.",
+    contact: "Contatti dello studio del Dr. Erich Bertol a Merano. Appuntamenti telefonici tramite la segreteria: 0473 661012.",
+    imprint: "Note legali dello studio del Dr. Erich Bertol, Merano.",
+    privacy: "Informativa sulla privacy dello studio del Dr. Erich Bertol, Merano.",
+  },
+};
+
+export function buildMetadata(language: Language, page: PageName): Metadata {
+  return {
+    title: titles[language][page],
+    description: descriptions[language][page],
+    alternates: {
+      canonical: routes[language][page],
+      languages: {
+        de: routes.de[page],
+        it: routes.it[page],
+        "x-default": routes.de[page],
+      },
+    },
+  };
+}
