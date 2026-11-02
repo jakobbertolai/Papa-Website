@@ -51,7 +51,7 @@ button:focus-visible {
   top: 0;
   z-index: 20;
   border-bottom: 1px solid var(--line);
-  background: rgba(255, 255, 255, .98);
+  background: var(--paper);
 }
 
 .header-inner {
@@ -80,12 +80,14 @@ button:focus-visible {
 
 .menu-button {
   display: none;
+  align-items: center;
+  min-height: 44px;
   border: 1px solid var(--ink);
   color: var(--ink);
   background: white;
   font: inherit;
   font-size: .88rem;
-  padding: .55rem .7rem;
+  padding: .55rem .9rem;
   cursor: pointer;
 }
 
@@ -246,8 +248,8 @@ h3 { font-family: Arial, Helvetica, sans-serif; font-size: 1.1rem; font-weight: 
   .brand-copy strong { font-size: .83rem; }
   .brand-copy span { font-size: .8rem; }
   .desktop-nav { display: none; }
-  .menu-button { display: block; }
-  .mobile-menu { width: var(--page); margin: 0 auto; padding: .4rem 0 1rem; }
+  .menu-button { display: inline-flex; }
+  .mobile-menu { position: absolute; top: 100%; left: 0; right: 0; margin: 0; padding: .4rem 1rem 1rem; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 12px 20px rgba(23, 47, 64, .08); }
   .mobile-menu[data-open="true"] { display: grid; gap: .15rem; }
   .mobile-menu a { padding: .68rem 0; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 700; text-decoration: none; }
   .mobile-menu .language-mobile { color: var(--accent); }

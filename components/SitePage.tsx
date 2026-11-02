@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Language = "de" | "it";
 type PageName = "home" | "services" | "practice" | "about" | "contact" | "imprint" | "privacy";
@@ -76,10 +76,23 @@ const labels = {
 
 function Header({ language, page }: PageProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const text = labels[language];
   const languageTarget = language === "de" ? "it" : "de";
   const languageLabel = language === "de" ? "IT" : "DE";
   const navItems: PageName[] = ["home", "services", "about"];
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [menuOpen]);
 
   return (
     <header className="site-header">
@@ -108,6 +121,7 @@ function Header({ language, page }: PageProps) {
           </a>
         </nav>
         <button
+          ref={menuButtonRef}
           className="menu-button"
           type="button"
           onClick={() => setMenuOpen((open) => !open)}
