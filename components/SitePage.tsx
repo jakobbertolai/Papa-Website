@@ -253,7 +253,7 @@ function Home({ language }: Pick<PageProps, "language">) {
           </div>
         </div>
         <div className="hero-side">
-          <img className="home-orthopedic-logo" src="/orthopedic-logo.png" alt="" />
+          <img className="home-orthopedic-logo" src="/orthopedic-logo.png" alt="" width={283} height={260} />
           <div>
             <h3>{text.appointment}</h3>
             <a className="phone-link" href={phoneHref}>
@@ -344,6 +344,8 @@ function Practice({ language }: Pick<PageProps, "language">) {
         <img
           className="practice-photo"
           src="/praxis-wartebereich.png"
+          width={1800}
+          height={680}
           alt={de ? "Wartebereich der Praxis Dr. Erich Bertol" : "Sala d’attesa dello studio del Dr. Erich Bertol"}
         />
       </section>
@@ -440,6 +442,9 @@ function Contact({ language }: Pick<PageProps, "language">) {
           <img
             className="practice-photo"
             src="/praxis-wartebereich.png"
+            width={1800}
+            height={680}
+            loading="lazy"
             alt={de ? "Wartebereich der Praxis Dr. Erich Bertol" : "Sala d’attesa dello studio del Dr. Erich Bertol"}
           />
         </div>
@@ -451,6 +456,9 @@ function Contact({ language }: Pick<PageProps, "language">) {
             <img
               className="contact-map"
               src="/praxis-karte.png"
+              width={1258}
+              height={506}
+              loading="lazy"
               alt={de ? "Karte zur Praxis Dr. Erich Bertol in Meran" : "Mappa dello studio del Dr. Erich Bertol a Merano"}
             />
           </div>
