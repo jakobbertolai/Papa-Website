@@ -11,7 +11,7 @@ type PageProps = {
 };
 
 const mapUrl =
-  "https://www.google.com/maps/search/Otto+Huber+Stra%C3%9Fe+45?entry=gmail&source=g";
+  "https://www.google.com/maps/search/Otto-Huber-Stra%C3%9Fe+45,+39012+Meran";
 const phoneHref = "tel:+390473661012";
 
 const routes: Record<Language, Record<PageName, string>> = {
@@ -88,7 +88,7 @@ function Header({ language, page }: PageProps) {
       </a>
       <div className="header-inner">
         <a className="brand" href={routes[language].home} aria-label="Dr. Erich Bertol">
-          <img src="/eb-monogram.png" alt="EB" />
+          <img src="/eb-monogram.png" alt="" />
           <span className="brand-copy">
             <strong>Dr. Erich Bertol</strong>
             <span>{text.specialty}</span>
@@ -187,7 +187,7 @@ function Home({ language }: Pick<PageProps, "language">) {
     <>
       <section className="home-identity-band">
         <div className="home-identity">
-          <img className="home-identity-logo" src="/eb-monogram.png" alt="EB" />
+          <img className="home-identity-logo" src="/eb-monogram.png" alt="" />
           <div>
             <h1>Erich Bertol</h1>
             <p>{de ? "Facharzt für Orthopädie" : "Specialista in ortopedia"}</p>
@@ -212,7 +212,7 @@ function Home({ language }: Pick<PageProps, "language">) {
           </div>
         </div>
         <div className="hero-side">
-          <img className="home-orthopedic-logo" src="/orthopedic-logo.png" alt="Orthopedic" />
+          <img className="home-orthopedic-logo" src="/orthopedic-logo.png" alt="" />
           <div>
             <h3>{text.appointment}</h3>
             <a className="phone-link" href={phoneHref}>
