@@ -115,35 +115,27 @@ h3 { font-family: Arial, Helvetica, sans-serif; font-size: 1.1rem; font-weight: 
 .intro-copy { max-width: 39rem; color: var(--ink-soft); font-size: 1.14rem; margin: 1.25rem 0 0; }
 .page-subtitle { max-width: 40rem; margin: 1rem 0 0; color: var(--ink-soft); font-size: clamp(1.1rem, 1.7vw, 1.35rem); }
 
-.home-identity-band { background: #faf3e4; }
-.home-identity {
-  width: var(--page);
-  margin: 0 auto;
-  padding: 3rem clamp(1.4rem, 4vw, 3.5rem);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: .7rem;
-  text-align: center;
-}
-.home-identity-logo { width: clamp(7rem, 14vw, 9.5rem); height: auto; }
-.home-identity h1 { max-width: none; font-size: clamp(1.5rem, 2.4vw, 2.1rem); }
-.home-identity p { margin: .2rem 0 0; color: var(--ink-soft); }
 .home-hero {
   width: var(--page);
   margin: 0 auto;
-  padding: 5.5rem clamp(1.4rem, 4vw, 3.5rem) 5rem;
+  padding: 4.8rem clamp(1.4rem, 4vw, 3.5rem) 3.2rem;
   display: grid;
-  grid-template-columns: 1.15fr .85fr;
-  gap: clamp(2rem, 6vw, 7rem);
-  align-items: end;
+  grid-template-columns: 1.1fr .9fr;
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
 }
-.home-hero .intro-copy { margin-bottom: 1.7rem; }
-.home-practice-title { max-width: 20ch; font-size: clamp(2.35rem, 4.8vw, 4.35rem); line-height: 1.02; letter-spacing: -.04em; }
+.home-hero-role { margin: .6rem 0 0; color: var(--accent); font-weight: 700; }
+.home-hero .intro-copy { margin-top: 1.2rem; }
+.home-call { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.8rem; }
+.home-appointment { margin: .9rem 0 0; color: var(--ink-soft); font-size: .95rem; }
+.home-services-link { margin: 1.4rem 0 0; }
+.home-services-link a { color: var(--accent); font-weight: 700; text-decoration: none; transition: color 150ms ease; }
+.hero-portrait { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 5; background: var(--quiet); border: 1px solid var(--line); }
 .home-orthopedic-logo { display: block; width: clamp(5rem, 10vw, 7.5rem); height: auto; }
-.hero-side { align-self: stretch; display: flex; flex-direction: column; justify-content: flex-start; gap: 1.5rem; border-left: 1px solid var(--line); padding-left: clamp(1.2rem, 3vw, 2.6rem); }
-.hero-side p { margin: .35rem 0 1.4rem; color: var(--ink-soft); }
+.home-experience { width: var(--page); margin: 0 auto; padding: 0 0 2.5rem; }
+.experience-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); background: var(--line); }
+.experience-strip li { padding: 1.2rem 1.3rem; background: var(--paper); color: var(--ink); font-weight: 700; }
+.about-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, .8fr); gap: clamp(2rem, 6vw, 5rem); align-items: center; }
 
 .button-row { display: flex; flex-wrap: wrap; gap: .75rem; }
 .button {
@@ -205,7 +197,7 @@ h3 { font-family: Arial, Helvetica, sans-serif; font-size: 1.1rem; font-weight: 
 
 .timeline { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .timeline li { display: grid; grid-template-columns: 5.2rem 1fr; gap: 1rem; padding: 1.15rem 0; border-bottom: 1px solid var(--line); }
-.timeline time { color: var(--accent); font-size: .85rem; font-weight: 700; }
+.timeline time { color: var(--accent); font-size: .95rem; font-weight: 700; }
 .timeline span { color: var(--ink-soft); }
 
 .location-block { padding: 2rem; color: white; background: var(--ink); }
@@ -276,11 +268,10 @@ h3 { font-family: Arial, Helvetica, sans-serif; font-size: 1.1rem; font-weight: 
   .mobile-menu a { padding: .68rem 0; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 700; text-decoration: none; }
   .mobile-menu .language-mobile { color: var(--accent); }
   .two-column, .page-grid { grid-template-columns: 1fr; }
-  .home-identity { padding: 2.2rem 1.2rem; }
-  .home-hero { padding: 3.8rem 1.2rem 3.4rem; gap: 2.2rem; }
-  .hero-side { gap: 2.2rem; border-top: 1px solid var(--line); border-left: 0; padding: 1.35rem 0 0; }
+  .home-hero { padding: 3.6rem 1.2rem 2.6rem; gap: 2.2rem; }
+  .experience-strip { grid-template-columns: 1fr; }
   .page-intro { padding: 3.2rem 0 2rem; }
-  .practice-intro, .practice-contact-content { grid-template-columns: 1fr; }
+  .practice-intro, .practice-contact-content, .about-intro { grid-template-columns: 1fr; }
   .section { padding: 3.5rem 0; }
   .section-head { display: block; }
   .section-head p { margin-top: .8rem; }
@@ -294,4 +285,5 @@ h3 { font-family: Arial, Helvetica, sans-serif; font-size: 1.1rem; font-weight: 
 
 @media (max-width: 600px) {
   .home-hero { grid-template-columns: 1fr; }
+  .hero-portrait { aspect-ratio: 16 / 9; }
 }

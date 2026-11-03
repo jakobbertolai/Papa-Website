@@ -226,41 +226,34 @@ function Home({ language }: Pick<PageProps, "language">) {
   const text = labels[language];
   return (
     <>
-      <section className="home-identity-band">
-        <div className="home-identity">
-          <img className="home-identity-logo" src="/eb-monogram.png" alt="" />
-          <div>
-            <h1>Erich Bertol</h1>
-            <p>{de ? "Facharzt für Orthopädie" : "Specialista in ortopedia"}</p>
-          </div>
-        </div>
-      </section>
       <section className="home-hero">
         <div>
-          <h2 className="home-practice-title">{de ? "Praxis in Meran für konservative Orthopädie" : "Trattamento ortopedico conservativo"}</h2>
+          <h1>Dr. Erich Bertol</h1>
+          <p className="home-hero-role">{de ? "Facharzt für Orthopädie · Meran" : "Specialista in ortopedia · Merano"}</p>
           <p className="intro-copy">
             {de
               ? "Konservative Behandlung ist die Alternative zur operativen Behandlung."
               : "Al centro dell’ortopedia conservativa c’è la guarigione, non la riparazione."}
           </p>
-          <div className="button-row">
-            <a className="button button-accent" href={phoneHref}>
-              {text.call}
-            </a>
-            <a className="button" href={routes[language].services}>
-              {text.services}
-            </a>
+          <div className="home-call">
+            <a className="button button-accent" href={phoneHref}>{text.call}</a>
+            <a className="phone-link" href={phoneHref}>0473 661012</a>
           </div>
+          <p className="home-appointment">{text.appointment}</p>
+          <p className="home-services-link">
+            <a href={routes[language].services}>{text.services}</a>
+          </p>
         </div>
-        <div className="hero-side">
+        <div className="hero-portrait">
           <img className="home-orthopedic-logo" src="/orthopedic-logo.png" alt="" width={283} height={260} />
-          <div>
-            <h3>{text.appointment}</h3>
-            <a className="phone-link" href={phoneHref}>
-              0473 661012
-            </a>
-          </div>
         </div>
+      </section>
+      <section className="home-experience" aria-label={de ? "Erfahrung" : "Esperienza"}>
+        <ul className="experience-strip">
+          <li>{de ? "Facharzt für Orthopädie seit 2002" : "Specialista in ortopedia dal 2002"}</li>
+          <li>{de ? "2002–2006 Oberarzt der Orthopädie, Krankenhaus Meran" : "2002–2006 medico dirigente di ortopedia, ospedale di Merano"}</li>
+          <li>{de ? "Eigene Praxis für konservative Orthopädie seit 2006" : "Studio di ortopedia conservativa dal 2006"}</li>
+        </ul>
       </section>
 
       <section className="quiet-band">
@@ -390,8 +383,19 @@ function About({ language }: Pick<PageProps, "language">) {
       ];
   return (
     <>
-      <section className="page-intro">
-        <h1>{de ? "Facharzt für Orthopädie." : "Specialista in ortopedia."}</h1>
+      <section className="page-intro about-intro">
+        <div>
+          <h1>Dr. Erich Bertol</h1>
+          <p className="home-hero-role">{de ? "Facharzt für Orthopädie · Meran" : "Specialista in ortopedia · Merano"}</p>
+          <p className="intro-copy">
+            {de
+              ? "Facharzt für Orthopädie seit 2002. Zuvor Oberarzt der Orthopädie am Krankenhaus Meran (2002–2006), eigene Praxis seit 2006."
+              : "Specialista in ortopedia dal 2002. In precedenza medico dirigente di ortopedia all’ospedale di Merano (2002–2006), studio proprio dal 2006."}
+          </p>
+        </div>
+        <div className="hero-portrait">
+          <img className="home-orthopedic-logo" src="/orthopedic-logo.png" alt="" width={283} height={260} />
+        </div>
       </section>
       <section className="page-grid single-column">
         <ol className="timeline">
