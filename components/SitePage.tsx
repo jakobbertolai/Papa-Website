@@ -3,7 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 
 type Language = "de" | "it";
-type PageName = "home" | "services" | "practice" | "about" | "contact" | "imprint" | "privacy";
+type PageName =
+  | "home"
+  | "services"
+  | "manualMedicine"
+  | "infiltrations"
+  | "practice"
+  | "about"
+  | "contact"
+  | "imprint"
+  | "privacy";
 
 type PageProps = {
   language: Language;
@@ -13,11 +22,14 @@ type PageProps = {
 const mapUrl =
   "https://www.google.com/maps/search/Otto-Huber-Stra%C3%9Fe+45,+39012+Meran";
 const phoneHref = "tel:+390473661012";
+const vatNumber = "IT02481730212";
 
 const routes: Record<Language, Record<PageName, string>> = {
   de: {
     home: "/",
     services: "/leistungen",
+    manualMedicine: "/leistungen/manuelle-medizin",
+    infiltrations: "/leistungen/infiltrationen",
     practice: "/praxis",
     about: "/dr-bertol",
     contact: "/kontakt",
@@ -27,12 +39,21 @@ const routes: Record<Language, Record<PageName, string>> = {
   it: {
     home: "/it",
     services: "/it/prestazioni",
+    manualMedicine: "/it/prestazioni/medicina-manuale",
+    infiltrations: "/it/prestazioni/infiltrazioni",
     practice: "/it/studio",
     about: "/it/dr-bertol",
     contact: "/it/contatto",
     imprint: "/it/note-legali",
     privacy: "/it/privacy",
   },
+};
+
+// Pages outside the main navigation mark their parent entry as current.
+const navParent: Partial<Record<PageName, PageName>> = {
+  manualMedicine: "services",
+  infiltrations: "services",
+  practice: "contact",
 };
 
 const labels = {
@@ -44,8 +65,12 @@ const labels = {
     practice: "Praxis",
     about: "Dr. Bertol",
     contact: "Kontakt",
+    manualMedicine: "Manuelle Medizin",
+    infiltrations: "Infiltrationen",
+    methods: "Schmerztherapie und Prävention durch:",
     specialty: "Facharzt für Orthopädie",
     appointment: "Termin über das Sekretariat",
+    hours: "Keine festen Sprechzeiten, Termine nur nach Vereinbarung mit dem Sekretariat",
     call: "Sekretariat anrufen",
     map: "Karte öffnen",
     skip: "Zum Inhalt springen",
@@ -62,8 +87,12 @@ const labels = {
     practice: "Studio",
     about: "Dr. Bertol",
     contact: "Contatti",
+    manualMedicine: "Medicina manuale",
+    infiltrations: "Infiltrazioni",
+    methods: "Terapia del dolore e prevenzione mediante:",
     specialty: "Specialista in ortopedia",
     appointment: "Appuntamenti tramite segreteria",
+    hours: "Nessun orario fisso di ricevimento, visite solo su appuntamento con la segreteria",
     call: "Chiama la segreteria",
     map: "Apri la mappa",
     skip: "Vai al contenuto",
@@ -81,6 +110,7 @@ function Header({ language, page }: PageProps) {
   const languageTarget = language === "de" ? "it" : "de";
   const languageLabel = language === "de" ? "IT" : "DE";
   const navItems: PageName[] = ["home", "services", "about"];
+  const currentNav = navParent[page] ?? page;
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -109,11 +139,11 @@ function Header({ language, page }: PageProps) {
         </a>
         <nav className="desktop-nav" aria-label={text.menu}>
           {navItems.map((item) => (
-            <a key={item} href={routes[language][item]} aria-current={page === item ? "page" : undefined}>
+            <a key={item} href={routes[language][item]} aria-current={currentNav === item ? "page" : undefined}>
               {text[item]}
             </a>
           ))}
-          <a href={routes[language].contact} aria-current={page === "contact" || page === "practice" ? "page" : undefined}>
+          <a href={routes[language].contact} aria-current={currentNav === "contact" ? "page" : undefined}>
             {text.contact}
           </a>
           <a className="language-link" href={routes[languageTarget][page]} lang={languageTarget}>
@@ -162,6 +192,8 @@ function Footer({ language }: Pick<PageProps, "language">) {
           <strong>Dr. Erich Bertol</strong>
           <br />
           {text.footer}
+          <br />
+          {de ? "MwSt.-Nr." : "P. IVA"} {vatNumber}
         </div>
         <div>
           Otto-Huber-Straße 45, 39012 {de ? "Meran" : "Merano"}
@@ -177,9 +209,34 @@ function Footer({ language }: Pick<PageProps, "language">) {
   );
 }
 
-function PhotoPlaceholder({ language }: Pick<PageProps, "language">) {
+function Portrait({ language }: Pick<PageProps, "language">) {
   return (
-    <div className="photo-placeholder" role="img" aria-label={labels[language].photo} />
+    <div className="hero-portrait">
+      <img className="hero-photo" src="/dr-erich-bertol-hero.jpg" width={1800} height={680} alt={labels[language].photo} />
+    </div>
+  );
+}
+
+function WaitingRoomPhoto({ language, lazy = false }: Pick<PageProps, "language"> & { lazy?: boolean }) {
+  return (
+    <img
+      className="practice-photo"
+      src="/praxis-wartebereich.jpg"
+      width={1800}
+      height={680}
+      loading={lazy ? "lazy" : undefined}
+      alt={language === "de" ? "Wartebereich der Praxis Dr. Erich Bertol" : "Sala d’attesa dello studio del Dr. Erich Bertol"}
+    />
+  );
+}
+
+function TreatmentList({ language }: Pick<PageProps, "language">) {
+  const text = labels[language];
+  return (
+    <ul className="fact-list treatment-list">
+      <li><a href={routes[language].manualMedicine}><strong>{text.manualMedicine}</strong></a></li>
+      <li><a href={routes[language].infiltrations}><strong>{text.infiltrations}</strong></a></li>
+    </ul>
   );
 }
 
@@ -194,6 +251,7 @@ function Location({ language, variant = "dark" }: Pick<PageProps, "language"> & 
         <br />
         39012 {de ? "Meran" : "Merano"}
       </p>
+      <p>{text.hours}</p>
       <p>{language === "de" ? "Barrierefreier Zugang" : "Accesso senza barriere"}</p>
       <a className="button" href={mapUrl} target="_blank" rel="noreferrer">
         {text.map}
@@ -228,12 +286,13 @@ function Home({ language }: Pick<PageProps, "language">) {
     <>
       <section className="home-hero">
         <div>
+          <img className="home-orthopedic-logo" src="/orthopedic-logo.png" alt="" width={283} height={260} />
           <h1>Dr. Erich Bertol</h1>
           <p className="home-hero-role">{de ? "Facharzt für Orthopädie · Meran" : "Specialista in ortopedia · Merano"}</p>
           <p className="intro-copy">
             {de
               ? "Konservative Behandlung ist die Alternative zur operativen Behandlung."
-              : "Al centro dell’ortopedia conservativa c’è la guarigione, non la riparazione."}
+              : "Il trattamento conservativo è l’alternativa al trattamento chirurgico."}
           </p>
           <div className="home-call">
             <a className="button button-accent" href={phoneHref}>{text.call}</a>
@@ -244,9 +303,7 @@ function Home({ language }: Pick<PageProps, "language">) {
             <a href={routes[language].services}>{text.services}</a>
           </p>
         </div>
-        <div className="hero-portrait">
-          <img className="home-orthopedic-logo" src="/orthopedic-logo.png" alt="" width={283} height={260} />
-        </div>
+        <Portrait language={language} />
       </section>
       <section className="home-experience" aria-label={de ? "Erfahrung" : "Esperienza"}>
         <ul className="experience-strip">
@@ -259,27 +316,14 @@ function Home({ language }: Pick<PageProps, "language">) {
       <section className="quiet-band">
         <div className="section two-column">
           <div>
-            <h2>{de ? "Schmerztherapie und Prävention durch" : "La vostra salute al centro."}</h2>
+            <h2>{text.methods}</h2>
           </div>
-          <ul className="fact-list">
-            {de ? (
-              <>
-                <li><strong>Manuelle Medizin</strong></li>
-                <li><strong>Infiltrationen</strong></li>
-              </>
-            ) : (
-              <>
-                <li><strong>Infiltrazioni</strong><span>Mirate e valutate dal medico.</span></li>
-                <li><strong>Medicina manuale</strong><span>Trattamento ortopedico conservativo.</span></li>
-                <li><strong>Terapia del dolore e prevenzione</strong><span>Da discutere individualmente quando necessario.</span></li>
-              </>
-            )}
-          </ul>
+          <TreatmentList language={language} />
         </div>
       </section>
 
       <section className="section two-column">
-        <PhotoPlaceholder language={language} />
+        <WaitingRoomPhoto language={language} lazy />
         <Location language={language} />
       </section>
     </>
@@ -288,33 +332,55 @@ function Home({ language }: Pick<PageProps, "language">) {
 
 function Services({ language }: Pick<PageProps, "language">) {
   const de = language === "de";
+  const text = labels[language];
   const rows = de
-    ? [
-        ["01", "Abnutzung von Gelenken"],
-        ["02", "Nerveneinklemmungen durch Bandscheiben"],
-        ["03", "Blockaden an der Wirbelsäule"],
-      ]
-    : [
-        ["01", "Infiltrazioni"],
-        ["02", "Medicina manuale"],
-        ["03", "Terapia speciale del dolore"],
-        ["04", "Prevenzione"],
-      ];
+    ? ["Abnutzung von Gelenken", "Nerveneinklemmungen durch Bandscheiben", "Blockaden an der Wirbelsäule"]
+    : ["Usura delle articolazioni", "Compressioni nervose causate dai dischi intervertebrali", "Blocchi della colonna vertebrale"];
   return (
     <>
       <section className="page-intro">
         <h1>{de ? "Konservative Behandlung" : "Trattamento conservativo"}</h1>
-        {de && <p className="page-subtitle">Prävention gegen / Behandlung von:</p>}
+        <p className="page-subtitle">{de ? "Prävention gegen / Behandlung von:" : "Prevenzione contro / trattamento di:"}</p>
       </section>
       <section className="page-grid single-column">
         <div className="service-list">
-          {rows.map(([number, name]) => (
-            <div className="service-row" key={number}>
-              <span>{number}</span>
+          {rows.map((name) => (
+            <div className="service-row" key={name}>
               <strong>{name}</strong>
             </div>
           ))}
         </div>
+      </section>
+      <section className="page-grid single-column treatment-group">
+        <div>
+          <h2>{text.methods}</h2>
+          <TreatmentList language={language} />
+        </div>
+      </section>
+      <CallPanel language={language} />
+    </>
+  );
+}
+
+function Treatment({ language, page }: PageProps) {
+  const de = language === "de";
+  const text = labels[language];
+  const isManualMedicine = page === "manualMedicine";
+  const explanation = isManualMedicine
+    ? de
+      ? "Der Tastbefund führt zu einer Diagnose. Die therapeutische Mobilisation oder Manipulation kann der Diagnose folgen."
+      : "Il reperto palpatorio porta a una diagnosi. La mobilizzazione o la manipolazione terapeutica può seguire la diagnosi."
+    : de
+      ? "Gezieltes Einbringen von Medikamenten am Bewegungsapparat."
+      : "Somministrazione mirata di farmaci a livello dell’apparato locomotore.";
+  return (
+    <>
+      <section className="page-intro">
+        <p className="page-back">
+          <a href={routes[language].services}>← {text.services}</a>
+        </p>
+        <h1>{isManualMedicine ? text.manualMedicine : text.infiltrations}</h1>
+        <p className="intro-copy">{explanation}</p>
       </section>
       <CallPanel language={language} />
     </>
@@ -334,13 +400,7 @@ function Practice({ language }: Pick<PageProps, "language">) {
               : "Lo studio si trova a Merano. Gli appuntamenti vengono concordati tramite la segreteria."}
           </p>
         </div>
-        <img
-          className="practice-photo"
-          src="/praxis-wartebereich.png"
-          width={1800}
-          height={680}
-          alt={de ? "Wartebereich der Praxis Dr. Erich Bertol" : "Sala d’attesa dello studio del Dr. Erich Bertol"}
-        />
+        <WaitingRoomPhoto language={language} />
       </section>
       <section className="page-grid single-column">
         <Location language={language} />
@@ -393,9 +453,7 @@ function About({ language }: Pick<PageProps, "language">) {
               : "Specialista in ortopedia dal 2002. In precedenza medico dirigente di ortopedia all’ospedale di Merano (2002–2006), studio proprio dal 2006."}
           </p>
         </div>
-        <div className="hero-portrait">
-          <img className="home-orthopedic-logo" src="/orthopedic-logo.png" alt="" width={283} height={260} />
-        </div>
+        <Portrait language={language} />
       </section>
       <section className="page-grid single-column">
         <ol className="timeline">
@@ -443,28 +501,13 @@ function Contact({ language }: Pick<PageProps, "language">) {
                 : "Lo studio si trova a Merano. Gli appuntamenti vengono concordati tramite la segreteria."}
             </p>
           </div>
-          <img
-            className="practice-photo"
-            src="/praxis-wartebereich.png"
-            width={1800}
-            height={680}
-            loading="lazy"
-            alt={de ? "Wartebereich der Praxis Dr. Erich Bertol" : "Sala d’attesa dello studio del Dr. Erich Bertol"}
-          />
+          <WaitingRoomPhoto language={language} lazy />
         </div>
       </section>
       <section className="contact-location-section" aria-label={de ? "Standort" : "Sede"}>
         <div className="page-grid contact-grid">
           <div>
             <Location language={language} variant="light" />
-            <img
-              className="contact-map"
-              src="/praxis-karte.png"
-              width={1258}
-              height={506}
-              loading="lazy"
-              alt={de ? "Karte zur Praxis Dr. Erich Bertol in Meran" : "Mappa dello studio del Dr. Erich Bertol a Merano"}
-            />
           </div>
         </div>
       </section>
@@ -481,32 +524,19 @@ function Legal({ language, page }: PageProps) {
     return (
       <>
         <section className="page-intro legal-intro">
-          <h1>{de ? "Datenschutz in Vorbereitung." : "Informativa sulla privacy in preparazione."}</h1>
-          <p className="intro-copy">
-            {de
-              ? "Diese Seite ist ein Entwurf und darf erst nach rechtlicher Prüfung veröffentlicht werden."
-              : "Questa pagina è una bozza e può essere pubblicata solo dopo una verifica legale."}
-          </p>
+          <h1>{de ? "Datenschutz." : "Informativa sulla privacy."}</h1>
         </section>
         <section className="legal-content">
           <div className="legal-row">
             <h2>{de ? "Verantwortlicher" : "Titolare del trattamento"}</h2>
-            <p>Dr. Erich Bertol<br />Otto-Huber-Straße 45<br />39012 Meran<br />Tel. 0473 661012</p>
+            <p>Dr. Erich Bertol<br />Otto-Huber-Straße 45<br />39012 {de ? "Meran" : "Merano"}<br />Tel. 0473 661012</p>
           </div>
           <div className="legal-row">
-            <h2>{de ? "Stand dieses Entwurfs" : "Stato di questa bozza"}</h2>
+            <h2>{de ? "Daten auf dieser Website" : "Dati su questo sito"}</h2>
             <p>
               {de
                 ? "Die Website enthält kein Kontaktformular, keine E-Mail-Adresse, keine Online-Terminbuchung und keine eingebettete Karte. Der Kartenbutton öffnet Google Maps erst nach einem Klick."
                 : "Il sito non contiene moduli di contatto, indirizzi e-mail, prenotazioni online o mappe incorporate. Il pulsante della mappa apre Google Maps solo dopo un clic."}
-            </p>
-          </div>
-          <div className="legal-row legal-alert">
-            <h2>{de ? "Vor Veröffentlichung ergänzen" : "Da completare prima della pubblicazione"}</h2>
-            <p>
-              {de
-                ? "Cookie- und Tracking-Einstellungen, konkrete Aufbewahrungsfristen, Empfänger personenbezogener Daten sowie alle gesetzlich erforderlichen Angaben müssen vor dem Launch mit einer fachkundigen Stelle geprüft und ergänzt werden."
-                : "Le impostazioni relative a cookie e tracciamento, i tempi di conservazione, i destinatari dei dati personali e tutte le informazioni richieste dalla legge devono essere verificati e completati da una figura competente prima della pubblicazione."}
             </p>
           </div>
         </section>
@@ -518,28 +548,19 @@ function Legal({ language, page }: PageProps) {
     <>
       <section className="page-intro legal-intro">
         <h1>{de ? "Angaben zur Praxis." : "Dati dello studio."}</h1>
-        <p className="intro-copy">
-          {de
-            ? "Die folgenden Angaben sind als Entwurf vorbereitet und müssen vor Veröffentlichung ergänzt und geprüft werden."
-            : "Le seguenti informazioni sono predisposte come bozza e devono essere completate e verificate prima della pubblicazione."}
-        </p>
       </section>
       <section className="legal-content">
         <div className="legal-row">
           <h2>{de ? "Verantwortlich für die Inhalte" : "Responsabile dei contenuti"}</h2>
-          <p>Dr. Erich Bertol<br />Facharzt für Orthopädie<br />Otto-Huber-Straße 45<br />39012 Meran<br />Tel. 0473 661012</p>
+          <p>Dr. Erich Bertol<br />{text.specialty}<br />Otto-Huber-Straße 45<br />39012 {de ? "Meran" : "Merano"}<br />Tel. 0473 661012</p>
         </div>
         <div className="legal-row">
           <h2>{de ? "Berufsbezeichnung" : "Titolo professionale"}</h2>
-          <p>{de ? "Facharzt für Orthopädie" : "Specialista in ortopedia"}</p>
+          <p>{text.specialty}</p>
         </div>
-        <div className="legal-row legal-alert">
-          <h2>{de ? "Vor Veröffentlichung ergänzen" : "Da completare prima della pubblicazione"}</h2>
-          <p>
-            {de
-              ? "Steuer- oder Mehrwertsteuernummer, zuständige Berufskammer beziehungsweise Berufsverzeichnis, geltende berufsrechtliche Angaben sowie weitere gesetzlich notwendige Informationen liegen noch nicht vor."
-              : "Il codice fiscale o la partita IVA, l’ordine professionale o il registro professionale competente, le norme professionali applicabili e altre informazioni richieste dalla legge non sono ancora disponibili."}
-          </p>
+        <div className="legal-row">
+          <h2>{de ? "MwSt.-Nummer" : "Partita IVA"}</h2>
+          <p>{vatNumber}</p>
         </div>
       </section>
     </>
@@ -550,6 +571,8 @@ export default function SitePage({ language, page }: PageProps) {
   let content;
   switch (page) {
     case "services": content = <Services language={language} />; break;
+    case "manualMedicine":
+    case "infiltrations": content = <Treatment language={language} page={page} />; break;
     case "practice": content = <Practice language={language} />; break;
     case "about": content = <About language={language} />; break;
     case "contact": content = <Contact language={language} />; break;

@@ -104,7 +104,7 @@ button:focus-visible {
 main { overflow: hidden; }
 .page-intro { width: var(--page); margin: 0 auto; padding: 4.8rem 0 2.75rem; }
 .practice-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, .95fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
-.practice-photo { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.practice-photo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 .contact-intro { width: min(760px, var(--page)); text-align: center; }
 .contact-intro h1, .contact-intro .intro-copy { margin-left: auto; margin-right: auto; }
 .eyebrow { color: var(--accent); font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
@@ -129,9 +129,14 @@ h3 { font-family: Arial, Helvetica, sans-serif; font-size: 1.1rem; font-weight: 
 .home-call { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.8rem; }
 .home-appointment { margin: .9rem 0 0; color: var(--ink-soft); font-size: .95rem; }
 .home-services-link { margin: 1.4rem 0 0; }
-.home-services-link a { color: var(--accent); font-weight: 700; text-decoration: none; transition: color 150ms ease; }
-.hero-portrait { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 5; background: var(--quiet); border: 1px solid var(--line); }
-.home-orthopedic-logo { display: block; width: clamp(5rem, 10vw, 7.5rem); height: auto; }
+.home-services-link a, .page-back a { color: var(--accent); font-weight: 700; text-decoration: none; transition: color 150ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  .home-services-link a:hover, .page-back a:hover { color: var(--ink); }
+}
+.page-back { margin: 0 0 1.2rem; }
+.hero-portrait { aspect-ratio: 4 / 5; overflow: hidden; background: var(--quiet); }
+.hero-photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 80% 50%; }
+.home-orthopedic-logo { display: block; width: clamp(4rem, 7vw, 5.5rem); height: auto; margin-bottom: 1.6rem; }
 .home-experience { width: var(--page); margin: 0 auto; padding: 0 0 2.5rem; }
 .experience-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); background: var(--line); }
 .experience-strip li { padding: 1.2rem 1.3rem; background: var(--paper); color: var(--ink); font-weight: 700; }
@@ -163,19 +168,19 @@ h3 { font-family: Arial, Helvetica, sans-serif; font-size: 1.1rem; font-weight: 
 .section-head p { max-width: 32rem; margin: 0; color: var(--ink-soft); }
 
 .service-list { border-top: 1px solid var(--line); }
-.service-row { display: grid; grid-template-columns: 3rem 1fr; gap: 1.5rem; padding: 1.35rem 0; border-bottom: 1px solid var(--line); }
-.service-row span { color: var(--accent); font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.service-row { padding: 1.35rem 0; border-bottom: 1px solid var(--line); }
 .service-row strong { font-size: 1.18rem; }
+.treatment-group h2 { margin-bottom: 1.5rem; }
 
 .two-column { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.8rem, 5vw, 5rem); align-items: start; }
 .fact-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .fact-list li { padding: 1.15rem 0; border-bottom: 1px solid var(--line); }
 .fact-list span { display: block; color: var(--ink-soft); font-size: .83rem; }
 .fact-list strong { display: block; margin-top: .16rem; font-size: 1.08rem; }
-
-.photo-placeholder {
-  min-height: 19rem;
-  background: url("/dr-erich-bertol-hero.png") center / cover no-repeat;
+.treatment-list a { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; color: var(--ink); text-decoration: none; transition: color 150ms ease; }
+.treatment-list a::after { content: "→"; color: var(--accent); font-weight: 700; }
+@media (hover: hover) and (pointer: fine) {
+  .treatment-list a:hover { color: var(--accent); }
 }
 
 .quote { max-width: 52rem; margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2rem, 4vw, 3.65rem); line-height: 1.05; letter-spacing: -.035em; }
@@ -218,7 +223,6 @@ h3 { font-family: Arial, Helvetica, sans-serif; font-size: 1.1rem; font-weight: 
 .contact-panel p { margin: .25rem 0 0; color: var(--ink-soft); }
 .contact-panel h2 { font-family: Arial, Helvetica, sans-serif; font-size: 1.1rem; font-weight: 700; letter-spacing: 0; }
 .call-panel-section { width: var(--page); margin: 0 auto; padding: 0 0 5rem; }
-.contact-map { display: block; width: 100%; height: auto; margin-top: 1.5rem; border: 1px solid var(--line); }
 .contact-location-section { padding-top: 3rem; }
 .practice-contact-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, .95fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
 .phone-link { display: inline-block; color: var(--accent); font-size: clamp(1.45rem, 3vw, 2rem); font-weight: 700; text-decoration: none; white-space: nowrap; transition: transform 160ms ease-out; }
@@ -241,7 +245,6 @@ h3 { font-family: Arial, Helvetica, sans-serif; font-size: 1.1rem; font-weight: 
 .legal-row { padding: 1.7rem 0; border-top: 1px solid var(--line); }
 .legal-row h2 { font-family: Arial, Helvetica, sans-serif; font-size: 1rem; font-weight: 700; letter-spacing: 0; }
 .legal-row p { max-width: 44rem; margin: .55rem 0 0; color: var(--ink-soft); }
-.legal-alert { border-left: .2rem solid var(--accent); padding-left: 1.1rem; }
 
 .notfound { width: var(--page); margin: 0 auto; padding: 5rem 0; text-align: center; }
 .notfound-inner { max-width: 40rem; margin: 0 auto; }
@@ -275,12 +278,10 @@ h3 { font-family: Arial, Helvetica, sans-serif; font-size: 1.1rem; font-weight: 
   .section { padding: 3.5rem 0; }
   .section-head { display: block; }
   .section-head p { margin-top: .8rem; }
-  .service-row { grid-template-columns: 1fr; gap: .4rem; }
   .service-row strong { font-size: 1.07rem; }
   .timeline li { grid-template-columns: 4.2rem 1fr; }
   .contact-panel { grid-template-columns: 1fr; }
   .footer-inner { display: grid; }
-  .photo-placeholder { min-height: 13rem; }
 }
 
 @media (max-width: 600px) {
