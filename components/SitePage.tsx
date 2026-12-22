@@ -103,6 +103,40 @@ const labels = {
   },
 };
 
+// Structured data for search engines. Only facts already shown on the site.
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "Physician",
+  "@id": "https://www.drbertol.com/#praxis",
+  name: "Dr. Erich Bertol",
+  alternateName: "Praxis Dr. Erich Bertol",
+  url: "https://www.drbertol.com/",
+  image: "https://www.drbertol.com/dr-erich-bertol-hero.webp",
+  medicalSpecialty: "Orthopedic",
+  telephone: "+39 0473 661012",
+  vatID: vatNumber,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Otto-Huber-Straße 45",
+    postalCode: "39012",
+    addressLocality: "Meran",
+    addressRegion: "BZ",
+    addressCountry: "IT",
+  },
+  hasMap: mapUrl,
+  availableLanguage: ["de", "it"],
+};
+
+function StickyCta({ language }: Pick<PageProps, "language">) {
+  const de = language === "de";
+  return (
+    <nav className="sticky-cta" aria-label={de ? "Schnellkontakt" : "Contatto rapido"}>
+      <a className="sticky-cta-call" href={phoneHref}>{de ? "Anrufen" : "Chiama"}</a>
+      <a className="sticky-cta-route" href={mapUrl} target="_blank" rel="noreferrer">{de ? "Route" : "Percorso"}</a>
+    </nav>
+  );
+}
+
 function Header({ language, page }: PageProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -212,7 +246,7 @@ function Footer({ language }: Pick<PageProps, "language">) {
 function Portrait({ language }: Pick<PageProps, "language">) {
   return (
     <div className="hero-portrait">
-      <img className="hero-photo" src="/dr-erich-bertol-hero.jpg" width={1800} height={680} alt={labels[language].photo} />
+      <img className="hero-photo" src="/dr-erich-bertol-hero.webp" width={1800} height={680} fetchPriority="high" alt={labels[language].photo} />
     </div>
   );
 }
@@ -221,7 +255,7 @@ function WaitingRoomPhoto({ language, lazy = false }: Pick<PageProps, "language"
   return (
     <img
       className="practice-photo"
-      src="/praxis-wartebereich.jpg"
+      src="/praxis-wartebereich.webp"
       width={1800}
       height={680}
       loading={lazy ? "lazy" : undefined}
@@ -586,6 +620,8 @@ export default function SitePage({ language, page }: PageProps) {
       <Header language={language} page={page} />
       <main id="content">{content}</main>
       <Footer language={language} />
+      <StickyCta language={language} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
     </div>
   );
 }

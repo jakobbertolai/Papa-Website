@@ -45,7 +45,7 @@ const routes: Record<Language, Record<PageName, string>> = {
 
 const titles: Record<Language, Record<PageName, string>> = {
   de: {
-    home: "Dr. Erich Bertol – Facharzt für Orthopädie in Meran",
+    home: "Facharzt für Orthopädie Meran – Dr. Erich Bertol",
     services: "Leistungen – Dr. Erich Bertol, Orthopädie Meran",
     manualMedicine: "Manuelle Medizin – Dr. Erich Bertol, Orthopädie Meran",
     infiltrations: "Infiltrationen – Dr. Erich Bertol, Orthopädie Meran",
@@ -56,7 +56,7 @@ const titles: Record<Language, Record<PageName, string>> = {
     privacy: "Datenschutz – Dr. Erich Bertol",
   },
   it: {
-    home: "Dr. Erich Bertol – Specialista in ortopedia a Merano",
+    home: "Ortopedico Merano – Dr. Erich Bertol, specialista in ortopedia",
     services: "Prestazioni – Dr. Erich Bertol, ortopedia Merano",
     manualMedicine: "Medicina manuale – Dr. Erich Bertol, ortopedia Merano",
     infiltrations: "Infiltrazioni – Dr. Erich Bertol, ortopedia Merano",
@@ -70,7 +70,7 @@ const titles: Record<Language, Record<PageName, string>> = {
 
 const descriptions: Record<Language, Record<PageName, string>> = {
   de: {
-    home: "Praxis von Dr. Erich Bertol, Facharzt für Orthopädie in Meran. Konservative Orthopädie; Termine telefonisch über das Sekretariat: 0473 661012.",
+    home: "Facharzt für Orthopädie in Meran (Burggrafenamt): Praxis von Dr. Erich Bertol für konservative Orthopädie. Termine telefonisch über das Sekretariat: 0473 661012.",
     services: "Behandlungsschwerpunkte der Praxis Dr. Erich Bertol in Meran. Termine über das Sekretariat: 0473 661012.",
     manualMedicine: "Manuelle Medizin in der Praxis Dr. Erich Bertol in Meran: Der Tastbefund führt zu einer Diagnose. Termine über das Sekretariat: 0473 661012.",
     infiltrations: "Infiltrationen in der Praxis Dr. Erich Bertol in Meran: gezieltes Einbringen von Medikamenten am Bewegungsapparat. Termine über das Sekretariat: 0473 661012.",
@@ -81,7 +81,7 @@ const descriptions: Record<Language, Record<PageName, string>> = {
     privacy: "Datenschutzhinweise der Praxis Dr. Erich Bertol, Meran.",
   },
   it: {
-    home: "Studio del Dr. Erich Bertol, specialista in ortopedia a Merano. Ortopedia conservativa; appuntamenti telefonici tramite la segreteria: 0473 661012.",
+    home: "Ortopedico a Merano (Burgraviato): studio del Dr. Erich Bertol, specialista in ortopedia conservativa. Appuntamenti telefonici tramite la segreteria: 0473 661012.",
     services: "Ambiti di trattamento dello studio del Dr. Erich Bertol a Merano. Appuntamenti tramite la segreteria: 0473 661012.",
     manualMedicine: "Medicina manuale nello studio del Dr. Erich Bertol a Merano: il reperto palpatorio porta a una diagnosi. Appuntamenti tramite la segreteria: 0473 661012.",
     infiltrations: "Infiltrazioni nello studio del Dr. Erich Bertol a Merano: somministrazione mirata di farmaci a livello dell’apparato locomotore. Appuntamenti tramite la segreteria: 0473 661012.",
