@@ -1,59 +1,23 @@
-"use client";
+// Server component: renders every page body, header and footer in both languages.
+// Only the mobile menu (MobileMenu.tsx) runs in the browser.
 
-import { useEffect, useRef, useState } from "react";
-
-type Language = "de" | "it";
-type PageName =
-  | "home"
-  | "services"
-  | "manualMedicine"
-  | "infiltrations"
-  | "practice"
-  | "about"
-  | "contact"
-  | "imprint"
-  | "privacy";
+import MobileMenu from "./MobileMenu";
+import {
+  address,
+  addressLine,
+  cityLine,
+  navParent,
+  phone,
+  practice,
+  routes,
+  siteUrl,
+  type Language,
+  type PageName,
+} from "./site";
 
 type PageProps = {
   language: Language;
   page: PageName;
-};
-
-const mapUrl =
-  "https://www.google.com/maps/search/Otto-Huber-Stra%C3%9Fe+45,+39012+Meran";
-const phoneHref = "tel:+390473661012";
-const vatNumber = "IT02481730212";
-
-const routes: Record<Language, Record<PageName, string>> = {
-  de: {
-    home: "/",
-    services: "/leistungen/",
-    manualMedicine: "/leistungen/manuelle-medizin/",
-    infiltrations: "/leistungen/infiltrationen/",
-    practice: "/praxis/",
-    about: "/dr-bertol/",
-    contact: "/kontakt/",
-    imprint: "/impressum/",
-    privacy: "/datenschutz/",
-  },
-  it: {
-    home: "/it/",
-    services: "/it/prestazioni/",
-    manualMedicine: "/it/prestazioni/medicina-manuale/",
-    infiltrations: "/it/prestazioni/infiltrazioni/",
-    practice: "/it/studio/",
-    about: "/it/dr-bertol/",
-    contact: "/it/contatto/",
-    imprint: "/it/note-legali/",
-    privacy: "/it/privacy/",
-  },
-};
-
-// Pages outside the main navigation mark their parent entry as current.
-const navParent: Partial<Record<PageName, PageName>> = {
-  manualMedicine: "services",
-  infiltrations: "services",
-  practice: "contact",
 };
 
 const labels = {
@@ -107,23 +71,23 @@ const labels = {
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "Physician",
-  "@id": "https://www.drbertol.com/#praxis",
-  name: "Dr. Erich Bertol",
+  "@id": `${siteUrl}/#praxis`,
+  name: practice.name,
   alternateName: "Praxis Dr. Erich Bertol",
-  url: "https://www.drbertol.com/",
-  image: "https://www.drbertol.com/dr-erich-bertol-hero.webp",
+  url: `${siteUrl}/`,
+  image: `${siteUrl}/dr-erich-bertol-hero.webp`,
   medicalSpecialty: "Orthopedic",
-  telephone: "+39 0473 661012",
-  vatID: vatNumber,
+  telephone: phone.international,
+  vatID: practice.vatNumber,
   address: {
     "@type": "PostalAddress",
-    streetAddress: "Otto-Huber-Straße 45",
-    postalCode: "39012",
-    addressLocality: "Meran",
-    addressRegion: "BZ",
-    addressCountry: "IT",
+    streetAddress: address.street,
+    postalCode: address.postalCode,
+    addressLocality: address.city.de,
+    addressRegion: address.region,
+    addressCountry: address.country,
   },
-  hasMap: mapUrl,
+  hasMap: practice.mapUrl,
   availableLanguage: ["de", "it"],
 };
 
@@ -131,109 +95,58 @@ function StickyCta({ language }: Pick<PageProps, "language">) {
   const de = language === "de";
   return (
     <div className="sticky-cta" role="group" aria-label={de ? "Schnellkontakt" : "Contatto rapido"}>
-      <a className="sticky-cta-call" href={phoneHref}>{de ? "Anrufen" : "Chiama"}</a>
-      <a className="sticky-cta-route" href={mapUrl} target="_blank" rel="noreferrer">{de ? "Route" : "Percorso"}</a>
+      <a className="sticky-cta-call" href={phone.href}>{de ? "Anrufen" : "Chiama"}</a>
+      <a className="sticky-cta-route" href={practice.mapUrl} target="_blank" rel="noreferrer">{de ? "Route" : "Percorso"}</a>
     </div>
   );
 }
 
 function Header({ language, page }: PageProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const headerRef = useRef<HTMLElement>(null);
   const text = labels[language];
   const navLabel = language === "de" ? "Hauptnavigation" : "Navigazione principale";
-  const languageTarget = language === "de" ? "it" : "de";
+  const languageTarget: Language = language === "de" ? "it" : "de";
   const languageLabel = language === "de" ? "IT" : "DE";
-  const navItems: PageName[] = ["home", "services", "about"];
+  const navItems: PageName[] = ["home", "services", "about", "contact"];
   const currentNav = navParent[page] ?? page;
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setMenuOpen(false);
-        menuButtonRef.current?.focus();
-      }
-    }
-    // Tapping anywhere outside the header closes the menu.
-    function handlePointerDown(event: PointerEvent) {
-      if (!headerRef.current?.contains(event.target as Node)) setMenuOpen(false);
-    }
-    document.addEventListener("keydown", handleKeyDown);
-    document.addEventListener("pointerdown", handlePointerDown);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.removeEventListener("pointerdown", handlePointerDown);
-    };
-  }, [menuOpen]);
+  const links = navItems.map((item) => ({
+    href: routes[language][item],
+    label: text[item],
+    current: currentNav === item,
+  }));
 
   return (
-    <header className="site-header" ref={headerRef}>
-      <a className="skip-link" href="#content">
-        {text.skip}
+    <MobileMenu
+      skipLabel={text.skip}
+      menuLabel={text.menu}
+      closeLabel={text.close}
+      navLabel={navLabel}
+      links={links}
+      languageLink={{ href: routes[languageTarget][page], label: languageLabel, lang: languageTarget }}
+      phone={phone}
+      address={addressLine(language)}
+    >
+      <a className="brand" href={routes[language].home}>
+        <img src="/eb-monogram.png" alt="" width={320} height={131} />
+        <span className="brand-copy">
+          <strong>{practice.name}</strong>
+          <span>{text.specialty}</span>
+        </span>
       </a>
-      <div className="header-inner">
-        <a className="brand" href={routes[language].home}>
-          <img src="/eb-monogram.png" alt="" width={320} height={131} />
-          <span className="brand-copy">
-            <strong>Dr. Erich Bertol</strong>
-            <span>{text.specialty}</span>
-          </span>
-        </a>
-        <nav className="desktop-nav" aria-label={navLabel}>
-          {navItems.map((item) => (
-            <a key={item} href={routes[language][item]} aria-current={currentNav === item ? "page" : undefined}>
-              {text[item]}
-            </a>
-          ))}
-          <a href={routes[language].contact} aria-current={currentNav === "contact" ? "page" : undefined}>
-            {text.contact}
-          </a>
-          <a className="language-link" href={routes[languageTarget][page]} lang={languageTarget}>
-            {languageLabel}
-          </a>
-        </nav>
-        <a className="header-call" href={phoneHref} aria-label={`${text.call}: 0473 661012`}>
-          <span className="header-call-number">0473 661012</span>
-          <span className="header-call-label">{language === "de" ? "Anrufen" : "Chiama"}</span>
-        </a>
-        <button
-          ref={menuButtonRef}
-          className="menu-button"
-          type="button"
-          onClick={() => setMenuOpen((open) => !open)}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-navigation"
-        >
-          {menuOpen ? text.close : text.menu}
-        </button>
-      </div>
-      <nav id="mobile-navigation" className="mobile-menu" data-open={menuOpen} aria-label={navLabel}>
-        {navItems.map((item) => (
-          <a
-            key={item}
-            href={routes[language][item]}
-            aria-current={currentNav === item ? "page" : undefined}
-            onClick={() => setMenuOpen(false)}
-          >
-            {text[item]}
+      <nav className="desktop-nav" aria-label={navLabel}>
+        {links.map((link) => (
+          <a key={link.href} href={link.href} aria-current={link.current ? "page" : undefined}>
+            {link.label}
           </a>
         ))}
-        <a
-          href={routes[language].contact}
-          aria-current={currentNav === "contact" ? "page" : undefined}
-          onClick={() => setMenuOpen(false)}
-        >
-          {text.contact}
-        </a>
-        <a className="language-mobile" href={routes[languageTarget][page]} lang={languageTarget}>
+        <a className="language-link" href={routes[languageTarget][page]} lang={languageTarget}>
           {languageLabel}
         </a>
-        <a className="mobile-menu-call" href={phoneHref} onClick={() => setMenuOpen(false)}>0473 661012</a>
-        <p className="mobile-menu-address">Otto-Huber-Straße 45, 39012 {language === "de" ? "Meran" : "Merano"}</p>
       </nav>
-    </header>
+      <a className="header-call" href={phone.href} aria-label={`${text.call}: ${phone.display}`}>
+        <span className="header-call-number">{phone.display}</span>
+        <span className="header-call-label">{language === "de" ? "Anrufen" : "Chiama"}</span>
+      </a>
+    </MobileMenu>
   );
 }
 
@@ -244,16 +157,16 @@ function Footer({ language }: Pick<PageProps, "language">) {
     <footer className="site-footer">
       <div className="footer-inner">
         <div>
-          <strong>Dr. Erich Bertol</strong>
+          <strong>{practice.name}</strong>
           <br />
           {text.footer}
           <br />
-          {de ? "MwSt.-Nr." : "P. IVA"} {vatNumber}
+          {de ? "MwSt.-Nr." : "P. IVA"} {practice.vatNumber}
         </div>
         <div>
-          Otto-Huber-Straße 45, 39012 {de ? "Meran" : "Merano"}
+          {addressLine(language)}
           <br />
-          <a href={phoneHref}>0473 661012</a>
+          <a href={phone.href}>{phone.display}</a>
         </div>
         <div className="footer-legal">
           <a href={routes[language].imprint}>{text.imprint}</a>
@@ -300,15 +213,15 @@ function Location({ language, variant = "dark" }: Pick<PageProps, "language"> & 
   const text = labels[language];
   return (
     <section className={`location-block location-block--${variant}`} aria-labelledby="location-title">
-      <h2 id="location-title">{de ? "Meran" : "Merano"}</h2>
+      <h2 id="location-title">{address.city[language]}</h2>
       <p>
-        Otto-Huber-Straße 45
+        {address.street}
         <br />
-        39012 {de ? "Meran" : "Merano"}
+        {cityLine(language)}
       </p>
       <p>{text.hours}</p>
       <p>{language === "de" ? "Barrierefreier Zugang" : "Accesso senza barriere"}</p>
-      <a className="button" href={mapUrl} target="_blank" rel="noreferrer">
+      <a className="button" href={practice.mapUrl} target="_blank" rel="noreferrer">
         {text.map}
       </a>
     </section>
@@ -328,7 +241,7 @@ function CallPanel({ language }: Pick<PageProps, "language">) {
               : "Per appuntamenti e questioni organizzative, contattate telefonicamente la segreteria."}
           </p>
         </div>
-        <a className="phone-link" href={phoneHref}>0473 661012</a>
+        <a className="phone-link" href={phone.href}>{phone.display}</a>
       </div>
     </section>
   );
@@ -342,7 +255,7 @@ function Home({ language }: Pick<PageProps, "language">) {
       <section className="home-hero">
         <div>
           <img className="home-orthopedic-logo" src="/orthopedic-logo.png" alt="" width={283} height={260} />
-          <h1>Dr. Erich Bertol</h1>
+          <h1>{practice.name}</h1>
           <p className="home-hero-role">{de ? "Facharzt für Orthopädie · Meran" : "Specialista in ortopedia · Merano"}</p>
           <p className="intro-copy">
             {de
@@ -351,9 +264,9 @@ function Home({ language }: Pick<PageProps, "language">) {
           </p>
           <div className="home-call">
             {/* One call target: label and number together, so the number stays readable for landline callers. */}
-            <a className="button button-accent home-call-button" href={phoneHref}>
+            <a className="button button-accent home-call-button" href={phone.href}>
               <span className="home-call-label">{text.call}</span>
-              <span className="home-call-number">0473 661012</span>
+              <span className="home-call-number">{phone.display}</span>
             </a>
           </div>
           <p className="home-appointment">{text.appointment}</p>
@@ -503,7 +416,7 @@ function About({ language }: Pick<PageProps, "language">) {
     <>
       <section className="page-intro about-intro">
         <div>
-          <h1>Dr. Erich Bertol</h1>
+          <h1>{practice.name}</h1>
           <p className="home-hero-role">{de ? "Facharzt für Orthopädie · Meran" : "Specialista in ortopedia · Merano"}</p>
           <p className="intro-copy">
             {de
@@ -546,7 +459,7 @@ function Contact({ language }: Pick<PageProps, "language">) {
             <div>
               <h2>{de ? "Sekretariat" : "Segreteria"}</h2>
             </div>
-            <a className="phone-link" href={phoneHref}>0473 661012</a>
+            <a className="phone-link" href={phone.href}>{phone.display}</a>
           </div>
         </div>
       </section>
@@ -588,7 +501,7 @@ function Legal({ language, page }: PageProps) {
         <section className="legal-content">
           <div className="legal-row">
             <h2>{de ? "Verantwortlicher" : "Titolare del trattamento"}</h2>
-            <p>Dr. Erich Bertol<br />Otto-Huber-Straße 45<br />39012 {de ? "Meran" : "Merano"}<br />Tel. 0473 661012</p>
+            <p>Dr. Erich Bertol<br />{address.street}<br />{cityLine(language)}<br />Tel. {phone.display}</p>
           </div>
           <div className="legal-row">
             <h2>{de ? "Daten auf dieser Website" : "Dati su questo sito"}</h2>
@@ -611,7 +524,7 @@ function Legal({ language, page }: PageProps) {
       <section className="legal-content">
         <div className="legal-row">
           <h2>{de ? "Verantwortlich für die Inhalte" : "Responsabile dei contenuti"}</h2>
-          <p>Dr. Erich Bertol<br />{text.specialty}<br />Otto-Huber-Straße 45<br />39012 {de ? "Meran" : "Merano"}<br />Tel. 0473 661012</p>
+          <p>Dr. Erich Bertol<br />{text.specialty}<br />{address.street}<br />{cityLine(language)}<br />Tel. {phone.display}</p>
         </div>
         <div className="legal-row">
           <h2>{de ? "Berufsbezeichnung" : "Titolo professionale"}</h2>
@@ -619,7 +532,7 @@ function Legal({ language, page }: PageProps) {
         </div>
         <div className="legal-row">
           <h2>{de ? "MwSt.-Nummer" : "Partita IVA"}</h2>
-          <p>{vatNumber}</p>
+          <p>{practice.vatNumber}</p>
         </div>
       </section>
     </>
@@ -641,7 +554,7 @@ export default function SitePage({ language, page }: PageProps) {
   }
 
   return (
-    <div className="site-root" lang={language}>
+    <div className="site-root">
       <Header language={language} page={page} />
       <main id="content">{content}</main>
       <Footer language={language} />

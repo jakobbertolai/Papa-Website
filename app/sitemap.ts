@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { routes, siteUrl, type Language, type PageName } from "../components/pageMeta";
+import { routes, siteUrl, type Language, type PageName } from "../components/site";
 
 export const dynamic = "force-static";
 

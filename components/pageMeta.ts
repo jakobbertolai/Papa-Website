@@ -1,49 +1,11 @@
 import type { Metadata } from "next";
+import { address, phone, routes, siteUrl, type Language, type PageName } from "./site";
 
-// Server-side metadata helper for the per-page <title>, description and
-// hreflang alternates. The routes map is duplicated from SitePage.tsx on
-// purpose: SitePage is a client component ("use client"), and metadata is
-// evaluated on the server at build time, so this module stays server-safe.
-// Keep the two route maps in sync when URLs change.
+// Per-page <title>, description, Open Graph, canonical and hreflang links.
+// Routes and practice data come from site.ts.
 
-export type Language = "de" | "it";
-export type PageName =
-  | "home"
-  | "services"
-  | "manualMedicine"
-  | "infiltrations"
-  | "practice"
-  | "about"
-  | "contact"
-  | "imprint"
-  | "privacy";
-
-export const siteUrl = "https://www.drbertol.com";
-
-export const routes: Record<Language, Record<PageName, string>> = {
-  de: {
-    home: "/",
-    services: "/leistungen/",
-    manualMedicine: "/leistungen/manuelle-medizin/",
-    infiltrations: "/leistungen/infiltrationen/",
-    practice: "/praxis/",
-    about: "/dr-bertol/",
-    contact: "/kontakt/",
-    imprint: "/impressum/",
-    privacy: "/datenschutz/",
-  },
-  it: {
-    home: "/it/",
-    services: "/it/prestazioni/",
-    manualMedicine: "/it/prestazioni/medicina-manuale/",
-    infiltrations: "/it/prestazioni/infiltrazioni/",
-    practice: "/it/studio/",
-    about: "/it/dr-bertol/",
-    contact: "/it/contatto/",
-    imprint: "/it/note-legali/",
-    privacy: "/it/privacy/",
-  },
-};
+const tel = phone.display;
+const street = address.street;
 
 const titles: Record<Language, Record<PageName, string>> = {
   de: {
@@ -72,24 +34,24 @@ const titles: Record<Language, Record<PageName, string>> = {
 
 const descriptions: Record<Language, Record<PageName, string>> = {
   de: {
-    home: "Facharzt für Orthopädie in Meran (Burggrafenamt): Praxis von Dr. Erich Bertol für konservative Orthopädie. Termine telefonisch über das Sekretariat: 0473 661012.",
-    services: "Behandlungsschwerpunkte der Praxis Dr. Erich Bertol in Meran. Termine über das Sekretariat: 0473 661012.",
-    manualMedicine: "Manuelle Medizin in der Praxis Dr. Erich Bertol in Meran: Der Tastbefund führt zu einer Diagnose. Termine über das Sekretariat: 0473 661012.",
-    infiltrations: "Infiltrationen in der Praxis Dr. Erich Bertol in Meran: gezieltes Einbringen von Medikamenten am Bewegungsapparat. Termine über das Sekretariat: 0473 661012.",
-    practice: "Praxis Dr. Erich Bertol in Meran, Otto-Huber-Straße 45. Termine telefonisch über das Sekretariat: 0473 661012.",
+    home: `Facharzt für Orthopädie in Meran (Burggrafenamt): Praxis von Dr. Erich Bertol für konservative Orthopädie. Termine telefonisch über das Sekretariat: ${tel}.`,
+    services: `Behandlungsschwerpunkte der Praxis Dr. Erich Bertol in Meran. Termine über das Sekretariat: ${tel}.`,
+    manualMedicine: `Manuelle Medizin in der Praxis Dr. Erich Bertol in Meran: Der Tastbefund führt zu einer Diagnose. Termine über das Sekretariat: ${tel}.`,
+    infiltrations: `Infiltrationen in der Praxis Dr. Erich Bertol in Meran: gezieltes Einbringen von Medikamenten am Bewegungsapparat. Termine über das Sekretariat: ${tel}.`,
+    practice: `Praxis Dr. Erich Bertol in Meran, ${street}. Termine telefonisch über das Sekretariat: ${tel}.`,
     about: "Werdegang von Dr. Erich Bertol, Facharzt für Orthopädie in Meran.",
-    contact: "Kontakt zur Praxis Dr. Erich Bertol in Meran. Termine telefonisch über das Sekretariat: 0473 661012.",
+    contact: `Kontakt zur Praxis Dr. Erich Bertol in Meran. Termine telefonisch über das Sekretariat: ${tel}.`,
     imprint: "Impressum der Praxis Dr. Erich Bertol, Meran.",
     privacy: "Datenschutzhinweise der Praxis Dr. Erich Bertol, Meran.",
   },
   it: {
-    home: "Ortopedico a Merano (Burgraviato): studio del Dr. Erich Bertol, specialista in ortopedia conservativa. Appuntamenti telefonici tramite la segreteria: 0473 661012.",
-    services: "Ambiti di trattamento dello studio del Dr. Erich Bertol a Merano. Appuntamenti tramite la segreteria: 0473 661012.",
-    manualMedicine: "Medicina manuale nello studio del Dr. Erich Bertol a Merano: il reperto palpatorio porta a una diagnosi. Appuntamenti tramite la segreteria: 0473 661012.",
-    infiltrations: "Infiltrazioni nello studio del Dr. Erich Bertol a Merano: somministrazione mirata di farmaci a livello dell’apparato locomotore. Appuntamenti tramite la segreteria: 0473 661012.",
-    practice: "Studio del Dr. Erich Bertol a Merano, Otto-Huber-Straße 45. Appuntamenti telefonici tramite la segreteria: 0473 661012.",
+    home: `Ortopedico a Merano (Burgraviato): studio del Dr. Erich Bertol, specialista in ortopedia conservativa. Appuntamenti telefonici tramite la segreteria: ${tel}.`,
+    services: `Ambiti di trattamento dello studio del Dr. Erich Bertol a Merano. Appuntamenti tramite la segreteria: ${tel}.`,
+    manualMedicine: `Medicina manuale nello studio del Dr. Erich Bertol a Merano: il reperto palpatorio porta a una diagnosi. Appuntamenti tramite la segreteria: ${tel}.`,
+    infiltrations: `Infiltrazioni nello studio del Dr. Erich Bertol a Merano: somministrazione mirata di farmaci a livello dell’apparato locomotore. Appuntamenti tramite la segreteria: ${tel}.`,
+    practice: `Studio del Dr. Erich Bertol a Merano, ${street}. Appuntamenti telefonici tramite la segreteria: ${tel}.`,
     about: "Percorso professionale del Dr. Erich Bertol, specialista in ortopedia a Merano.",
-    contact: "Contatti dello studio del Dr. Erich Bertol a Merano. Appuntamenti telefonici tramite la segreteria: 0473 661012.",
+    contact: `Contatti dello studio del Dr. Erich Bertol a Merano. Appuntamenti telefonici tramite la segreteria: ${tel}.`,
     imprint: "Note legali dello studio del Dr. Erich Bertol, Merano.",
     privacy: "Informativa sulla privacy dello studio del Dr. Erich Bertol, Merano.",
   },
@@ -124,5 +86,15 @@ export function buildMetadata(language: Language, page: PageName): Metadata {
         "x-default": routes.de[page],
       },
     },
+  };
+}
+
+// Defaults for the root layout of each language (pages override title and description).
+export function rootMetadata(language: Language): Metadata {
+  return {
+    metadataBase: new URL(siteUrl),
+    title: titles[language].home,
+    description: descriptions[language].home,
+    icons: { icon: "/favicon.svg" },
   };
 }
