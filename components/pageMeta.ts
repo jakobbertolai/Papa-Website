@@ -6,8 +6,8 @@ import type { Metadata } from "next";
 // evaluated on the server at build time, so this module stays server-safe.
 // Keep the two route maps in sync when URLs change.
 
-type Language = "de" | "it";
-type PageName =
+export type Language = "de" | "it";
+export type PageName =
   | "home"
   | "services"
   | "manualMedicine"
@@ -18,28 +18,30 @@ type PageName =
   | "imprint"
   | "privacy";
 
-const routes: Record<Language, Record<PageName, string>> = {
+export const siteUrl = "https://www.drbertol.com";
+
+export const routes: Record<Language, Record<PageName, string>> = {
   de: {
     home: "/",
-    services: "/leistungen",
-    manualMedicine: "/leistungen/manuelle-medizin",
-    infiltrations: "/leistungen/infiltrationen",
-    practice: "/praxis",
-    about: "/dr-bertol",
-    contact: "/kontakt",
-    imprint: "/impressum",
-    privacy: "/datenschutz",
+    services: "/leistungen/",
+    manualMedicine: "/leistungen/manuelle-medizin/",
+    infiltrations: "/leistungen/infiltrationen/",
+    practice: "/praxis/",
+    about: "/dr-bertol/",
+    contact: "/kontakt/",
+    imprint: "/impressum/",
+    privacy: "/datenschutz/",
   },
   it: {
-    home: "/it",
-    services: "/it/prestazioni",
-    manualMedicine: "/it/prestazioni/medicina-manuale",
-    infiltrations: "/it/prestazioni/infiltrazioni",
-    practice: "/it/studio",
-    about: "/it/dr-bertol",
-    contact: "/it/contatto",
-    imprint: "/it/note-legali",
-    privacy: "/it/privacy",
+    home: "/it/",
+    services: "/it/prestazioni/",
+    manualMedicine: "/it/prestazioni/medicina-manuale/",
+    infiltrations: "/it/prestazioni/infiltrazioni/",
+    practice: "/it/studio/",
+    about: "/it/dr-bertol/",
+    contact: "/it/contatto/",
+    imprint: "/it/note-legali/",
+    privacy: "/it/privacy/",
   },
 };
 
@@ -93,10 +95,27 @@ const descriptions: Record<Language, Record<PageName, string>> = {
   },
 };
 
+const ogImageAlt: Record<Language, string> = {
+  de: "Dr. Erich Bertol, Facharzt für Orthopädie in Meran",
+  it: "Dr. Erich Bertol, specialista in ortopedia a Merano",
+};
+
 export function buildMetadata(language: Language, page: PageName): Metadata {
   return {
     title: titles[language][page],
     description: descriptions[language][page],
+    // Link previews (WhatsApp, e-mail, social). Image is a crop of the hero photo
+    // with the patient data on the monitor pixelated.
+    openGraph: {
+      type: "website",
+      url: routes[language][page],
+      siteName: "Dr. Erich Bertol",
+      locale: language === "de" ? "de_IT" : "it_IT",
+      alternateLocale: language === "de" ? ["it_IT"] : ["de_IT"],
+      title: titles[language][page],
+      description: descriptions[language][page],
+      images: [{ url: "/og-dr-bertol.jpg", width: 1200, height: 630, alt: ogImageAlt[language] }],
+    },
     alternates: {
       canonical: routes[language][page],
       languages: {

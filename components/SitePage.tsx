@@ -27,25 +27,25 @@ const vatNumber = "IT02481730212";
 const routes: Record<Language, Record<PageName, string>> = {
   de: {
     home: "/",
-    services: "/leistungen",
-    manualMedicine: "/leistungen/manuelle-medizin",
-    infiltrations: "/leistungen/infiltrationen",
-    practice: "/praxis",
-    about: "/dr-bertol",
-    contact: "/kontakt",
-    imprint: "/impressum",
-    privacy: "/datenschutz",
+    services: "/leistungen/",
+    manualMedicine: "/leistungen/manuelle-medizin/",
+    infiltrations: "/leistungen/infiltrationen/",
+    practice: "/praxis/",
+    about: "/dr-bertol/",
+    contact: "/kontakt/",
+    imprint: "/impressum/",
+    privacy: "/datenschutz/",
   },
   it: {
-    home: "/it",
-    services: "/it/prestazioni",
-    manualMedicine: "/it/prestazioni/medicina-manuale",
-    infiltrations: "/it/prestazioni/infiltrazioni",
-    practice: "/it/studio",
-    about: "/it/dr-bertol",
-    contact: "/it/contatto",
-    imprint: "/it/note-legali",
-    privacy: "/it/privacy",
+    home: "/it/",
+    services: "/it/prestazioni/",
+    manualMedicine: "/it/prestazioni/medicina-manuale/",
+    infiltrations: "/it/prestazioni/infiltrazioni/",
+    practice: "/it/studio/",
+    about: "/it/dr-bertol/",
+    contact: "/it/contatto/",
+    imprint: "/it/note-legali/",
+    privacy: "/it/privacy/",
   },
 };
 
@@ -130,17 +130,19 @@ const structuredData = {
 function StickyCta({ language }: Pick<PageProps, "language">) {
   const de = language === "de";
   return (
-    <nav className="sticky-cta" aria-label={de ? "Schnellkontakt" : "Contatto rapido"}>
+    <div className="sticky-cta" role="group" aria-label={de ? "Schnellkontakt" : "Contatto rapido"}>
       <a className="sticky-cta-call" href={phoneHref}>{de ? "Anrufen" : "Chiama"}</a>
       <a className="sticky-cta-route" href={mapUrl} target="_blank" rel="noreferrer">{de ? "Route" : "Percorso"}</a>
-    </nav>
+    </div>
   );
 }
 
 function Header({ language, page }: PageProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
   const text = labels[language];
+  const navLabel = language === "de" ? "Hauptnavigation" : "Navigazione principale";
   const languageTarget = language === "de" ? "it" : "de";
   const languageLabel = language === "de" ? "IT" : "DE";
   const navItems: PageName[] = ["home", "services", "about"];
@@ -154,24 +156,32 @@ function Header({ language, page }: PageProps) {
         menuButtonRef.current?.focus();
       }
     }
+    // Tapping anywhere outside the header closes the menu.
+    function handlePointerDown(event: PointerEvent) {
+      if (!headerRef.current?.contains(event.target as Node)) setMenuOpen(false);
+    }
     document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
   }, [menuOpen]);
 
   return (
-    <header className="site-header">
+    <header className="site-header" ref={headerRef}>
       <a className="skip-link" href="#content">
         {text.skip}
       </a>
       <div className="header-inner">
-        <a className="brand" href={routes[language].home} aria-label="Dr. Erich Bertol">
-          <img src="/eb-monogram.png" alt="" />
+        <a className="brand" href={routes[language].home}>
+          <img src="/eb-monogram.png" alt="" width={320} height={131} />
           <span className="brand-copy">
             <strong>Dr. Erich Bertol</strong>
             <span>{text.specialty}</span>
           </span>
         </a>
-        <nav className="desktop-nav" aria-label={text.menu}>
+        <nav className="desktop-nav" aria-label={navLabel}>
           {navItems.map((item) => (
             <a key={item} href={routes[language][item]} aria-current={currentNav === item ? "page" : undefined}>
               {text[item]}
@@ -184,7 +194,7 @@ function Header({ language, page }: PageProps) {
             {languageLabel}
           </a>
         </nav>
-        <a className="header-call" href={phoneHref} aria-label={text.call}>
+        <a className="header-call" href={phoneHref} aria-label={`${text.call}: 0473 661012`}>
           <span className="header-call-number">0473 661012</span>
           <span className="header-call-label">{language === "de" ? "Anrufen" : "Chiama"}</span>
         </a>
@@ -199,13 +209,24 @@ function Header({ language, page }: PageProps) {
           {menuOpen ? text.close : text.menu}
         </button>
       </div>
-      <nav id="mobile-navigation" className="mobile-menu" data-open={menuOpen} aria-label={text.menu}>
+      <nav id="mobile-navigation" className="mobile-menu" data-open={menuOpen} aria-label={navLabel}>
         {navItems.map((item) => (
-          <a key={item} href={routes[language][item]} onClick={() => setMenuOpen(false)}>
+          <a
+            key={item}
+            href={routes[language][item]}
+            aria-current={currentNav === item ? "page" : undefined}
+            onClick={() => setMenuOpen(false)}
+          >
             {text[item]}
           </a>
         ))}
-        <a href={routes[language].contact} onClick={() => setMenuOpen(false)}>{text.contact}</a>
+        <a
+          href={routes[language].contact}
+          aria-current={currentNav === "contact" ? "page" : undefined}
+          onClick={() => setMenuOpen(false)}
+        >
+          {text.contact}
+        </a>
         <a className="language-mobile" href={routes[languageTarget][page]} lang={languageTarget}>
           {languageLabel}
         </a>
@@ -329,8 +350,11 @@ function Home({ language }: Pick<PageProps, "language">) {
               : "Il trattamento conservativo è l’alternativa al trattamento chirurgico."}
           </p>
           <div className="home-call">
-            <a className="button button-accent" href={phoneHref}>{text.call}</a>
-            <a className="phone-link" href={phoneHref}>0473 661012</a>
+            {/* One call target: label and number together, so the number stays readable for landline callers. */}
+            <a className="button button-accent home-call-button" href={phoneHref}>
+              <span className="home-call-label">{text.call}</span>
+              <span className="home-call-number">0473 661012</span>
+            </a>
           </div>
           <p className="home-appointment">{text.appointment}</p>
           <p className="home-services-link">
@@ -456,7 +480,7 @@ function About({ language }: Pick<PageProps, "language">) {
         ["1997–1999", "Assistenzarzt für Orthopädie und Unfallchirurgie am Krankenhaus Meran bei Chefarzt Dr. H. Waldner (Südtirol)."],
         ["1999–2002", "Assistenzarzt Orthopädie I° an der Hessingklinik Augsburg bei Prof. Dr. Dr. Klaus Asmus Matzen (Bayern)."],
         ["2002", "Abschluss Facharzt für Orthopädie, Ärztekammer Wien."],
-        ["2002–06", "Oberarzt, Abteilung Orthopädie am Krankenhaus Meran; Schwerpunkt Wirbelsäulenchirurgie."],
+        ["2002–2006", "Oberarzt, Abteilung Orthopädie am Krankenhaus Meran; Schwerpunkt Wirbelsäulenchirurgie."],
         ["2006", "Niederlassung in einer Praxis für konservative Orthopädie in Plaus (Südtirol)."],
         ["2010", "Niederlassung in einer Praxis für konservative Orthopädie in Neumarkt (Südtirol)."],
         ["2017", "Hauptsitz in einer Praxis für konservative Orthopädie in Meran (Südtirol)."],
@@ -470,7 +494,7 @@ function About({ language }: Pick<PageProps, "language">) {
         ["1997–1999", "Medico assistente di ortopedia e traumatologia presso l’ospedale di Merano con il primario Dr. H. Waldner (Alto Adige)."],
         ["1999–2002", "Medico assistente di ortopedia I° presso la Hessingklinik di Augusta con il Prof. Dr. Dr. Klaus Asmus Matzen (Baviera)."],
         ["2002", "Specializzazione in ortopedia, Ordine dei medici di Vienna."],
-        ["2002–06", "Medico dirigente presso il reparto di ortopedia dell’ospedale di Merano; focus sulla chirurgia della colonna vertebrale."],
+        ["2002–2006", "Medico dirigente presso il reparto di ortopedia dell’ospedale di Merano; focus sulla chirurgia della colonna vertebrale."],
         ["2006", "Apertura di uno studio di ortopedia conservativa a Plaus (Alto Adige)."],
         ["2010", "Apertura di uno studio di ortopedia conservativa a Egna (Alto Adige)."],
         ["2017", "Sede principale dello studio di ortopedia conservativa a Merano (Alto Adige)."],
@@ -520,7 +544,7 @@ function Contact({ language }: Pick<PageProps, "language">) {
         <div>
           <div className="contact-panel">
             <div>
-              <h3>{de ? "Sekretariat" : "Segreteria"}</h3>
+              <h2>{de ? "Sekretariat" : "Segreteria"}</h2>
             </div>
             <a className="phone-link" href={phoneHref}>0473 661012</a>
           </div>
@@ -535,7 +559,8 @@ function Contact({ language }: Pick<PageProps, "language">) {
                 : "Lo studio si trova a Merano. Gli appuntamenti vengono concordati tramite la segreteria."}
             </p>
           </div>
-          <WaitingRoomPhoto language={language} lazy />
+          {/* Not lazy: on phones this photo is the largest element of the first screen. */}
+          <WaitingRoomPhoto language={language} />
         </div>
       </section>
       <section className="contact-location-section" aria-label={de ? "Standort" : "Sede"}>

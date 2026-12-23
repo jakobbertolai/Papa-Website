@@ -29,10 +29,18 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
+/* Reduced motion: no movement, but short colour changes stay as feedback. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0ms !important; }
-  .button:active, .phone-link:active { transform: none; }
+  *, *::before, *::after {
+    transition-property: color, background-color, border-color, opacity !important;
+    transition-duration: 120ms !important;
+    animation: none !important;
+  }
+  .button:active, .phone-link:active, .sticky-cta a:active { transform: none; }
 }
+
+h1, h2, h3 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
 
 .skip-link {
   position: absolute;
@@ -89,6 +97,9 @@ button:focus-visible {
   font-size: .88rem;
   padding: .55rem .9rem;
   cursor: pointer;
+  /* Fixed width so "Menü" → "Schließen" does not shift the header. */
+  min-width: 6.75rem;
+  justify-content: center;
 }
 
 .header-call { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-weight: 700; text-decoration: none; white-space: nowrap; transition: color 150ms ease; }
@@ -105,8 +116,7 @@ main { overflow: hidden; }
 .page-intro { width: var(--page); margin: 0 auto; padding: 4.8rem 0 2.75rem; }
 .practice-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, .95fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
 .practice-photo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-.contact-intro { width: min(760px, var(--page)); text-align: center; }
-.contact-intro h1, .contact-intro .intro-copy { margin-left: auto; margin-right: auto; }
+.contact-intro { width: min(760px, var(--page)); }
 .eyebrow { color: var(--accent); font-size: .875rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 h1, h2, h3 { margin: 0; color: var(--ink); font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
 h1 { max-width: 20ch; font-size: clamp(2.35rem, 4.8vw, 4.35rem); line-height: 1.02; letter-spacing: -.04em; }
@@ -127,9 +137,12 @@ h3 { font-family: Arial, Helvetica, sans-serif; font-size: 1.1rem; font-weight: 
 .home-hero-role { margin: .6rem 0 0; color: var(--accent); font-weight: 700; }
 .home-hero .intro-copy { margin-top: 1.2rem; }
 .home-call { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.8rem; }
+.home-call-button { flex-direction: column; align-items: flex-start; gap: .1rem; padding: .75rem 1.25rem; }
+.home-call-label { font-size: .95rem; }
+.home-call-number { font-size: clamp(1.45rem, 3vw, 1.9rem); line-height: 1.1; white-space: nowrap; }
 .home-appointment { margin: .9rem 0 0; color: var(--ink-soft); font-size: .95rem; }
-.home-services-link { margin: 1.4rem 0 0; }
-.home-services-link a, .page-back a { color: var(--accent); font-weight: 700; text-decoration: none; transition: color 150ms ease; }
+.home-services-link { margin: .8rem 0 0; }
+.home-services-link a, .page-back a { display: inline-block; padding: .6rem 0; color: var(--accent); font-weight: 700; text-decoration: none; transition: color 150ms ease; }
 @media (hover: hover) and (pointer: fine) {
   .home-services-link a:hover, .page-back a:hover { color: var(--ink); }
 }
@@ -234,8 +247,8 @@ h3 { font-family: Arial, Helvetica, sans-serif; font-size: 1.1rem; font-weight: 
 .site-footer { border-top: 1px solid var(--line); }
 .footer-inner { width: var(--page); margin: auto; padding: 2rem 0; display: flex; align-items: start; justify-content: space-between; gap: 1rem; color: var(--ink-soft); font-size: .9rem; }
 .footer-inner strong { color: var(--ink); }
-.footer-inner a { color: var(--ink); }
-.footer-legal { display: flex; flex-wrap: wrap; gap: .85rem; }
+.footer-inner a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); }
+.footer-legal { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: -.6rem; }
 .footer-legal a { text-decoration: none; transition: color 150ms ease; }
 @media (hover: hover) and (pointer: fine) {
   .footer-legal a:hover { color: var(--accent); }
@@ -284,6 +297,11 @@ h3 { font-family: Arial, Helvetica, sans-serif; font-size: 1.1rem; font-weight: 
   .footer-inner { display: grid; }
 }
 
+/* Very narrow phones: name only, so the header stays on one line. */
+@media (max-width: 359px) {
+  .brand-copy span { display: none; }
+}
+
 @media (max-width: 600px) {
   .home-hero { grid-template-columns: 1fr; }
   .hero-portrait { aspect-ratio: 16 / 9; }
@@ -314,4 +332,18 @@ h3 { font-family: Arial, Helvetica, sans-serif; font-size: 1.1rem; font-weight: 
   .sticky-cta a:active { transform: scale(.97); }
   .sticky-cta .sticky-cta-call { border-color: var(--accent); background: var(--accent); color: #fff; }
   .site-root { padding-bottom: 4.6rem; }
+}
+
+/* The sticky bar is the one call action on phones: hide the header call button
+   while the bar is visible, and keep focused elements clear of the bar. */
+@media (max-width: 760px) and (min-height: 521px) {
+  .header-call { display: none; }
+  html { scroll-padding-bottom: 5rem; }
+}
+
+/* Low windows (landscape, 200 % zoom): no fixed bar, it would cover too much.
+   The header call button returns instead. */
+@media (max-width: 760px) and (max-height: 520px) {
+  .sticky-cta { display: none; }
+  .site-root { padding-bottom: 0; }
 }

@@ -13,11 +13,11 @@ export default function NotFound() {
         <p className="intro-copy">
           Die aufgerufene Seite gibt es nicht.
           <br />
-          La pagina richiesta non esiste.
+          <span lang="it">La pagina richiesta non esiste.</span>
         </p>
         <div className="button-row">
           <Link className="button button-accent" href="/">Zur Startseite</Link>
-          <Link className="button" href="/it">Pagina iniziale</Link>
+          <Link className="button" href="/it/" lang="it">Pagina iniziale</Link>
         </div>
         <p className="notfound-call">
           <a className="phone-link" href="tel:+390473661012">0473 661012</a>
