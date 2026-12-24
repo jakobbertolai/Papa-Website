@@ -2,16 +2,7 @@
 // 404 page all read from here: change a number, an address or a URL only here.
 
 export type Language = "de" | "it";
-export type PageName =
-  | "home"
-  | "services"
-  | "manualMedicine"
-  | "infiltrations"
-  | "practice"
-  | "about"
-  | "contact"
-  | "imprint"
-  | "privacy";
+export type PageName = "home" | "services" | "about" | "contact" | "imprint" | "privacy";
 
 export const languages: Language[] = ["de", "it"];
 
@@ -21,9 +12,6 @@ export const routes: Record<Language, Record<PageName, string>> = {
   de: {
     home: "/",
     services: "/leistungen/",
-    manualMedicine: "/leistungen/manuelle-medizin/",
-    infiltrations: "/leistungen/infiltrationen/",
-    practice: "/praxis/",
     about: "/dr-bertol/",
     contact: "/kontakt/",
     imprint: "/impressum/",
@@ -32,9 +20,6 @@ export const routes: Record<Language, Record<PageName, string>> = {
   it: {
     home: "/it/",
     services: "/it/prestazioni/",
-    manualMedicine: "/it/prestazioni/medicina-manuale/",
-    infiltrations: "/it/prestazioni/infiltrazioni/",
-    practice: "/it/studio/",
     about: "/it/dr-bertol/",
     contact: "/it/contatto/",
     imprint: "/it/note-legali/",
@@ -42,12 +27,17 @@ export const routes: Record<Language, Record<PageName, string>> = {
   },
 };
 
-// Pages outside the main navigation mark their parent entry as current.
-export const navParent: Partial<Record<PageName, PageName>> = {
-  manualMedicine: "services",
-  infiltrations: "services",
-  practice: "contact",
-};
+// Sections that used to be pages of their own (Etappe 4). The old URLs redirect
+// here with 308 (vercel.json "redirects"): change both places together.
+export const anchors = {
+  de: { manualMedicine: "manuelle-medizin", infiltrations: "infiltrationen", access: "anfahrt" },
+  it: { manualMedicine: "medicina-manuale", infiltrations: "infiltrazioni", access: "come-arrivare" },
+} as const;
+
+/** "/leistungen/#manuelle-medizin" and the like. */
+export function anchorHref(language: Language, page: PageName, anchor: keyof (typeof anchors)["de"]) {
+  return `${routes[language][page]}#${anchors[language][anchor]}`;
+}
 
 export const practice = {
   name: "Dr. Erich Bertol",

@@ -40,4 +40,30 @@ export const digitFont = localFont({
   declarations: [{ prop: "unicode-range", value: "U+0030-0039" }],
 });
 
-export const fontVariables = `${textFont.variable} ${headingFont.variable} ${digitFont.variable}`;
+// Display cut for h1 and h2: a static instance of the Source Serif 4 variable font
+// (Fontsource 5.3.2, latin, opsz 60, wght 340), cut with fontTools.varLib.instancer.
+// The optical size for large type gives finer hairlines and tighter spacing; the
+// variable font itself would weigh about 120 KB instead of 20 KB.
+// Renamed "Bertol Serif" inside the file: a modified OFL font may not carry a
+// Reserved Font Name, and Adobe reserves "Source" for its Source fonts.
+export const displayFont = localFont({
+  src: [{ path: "../app/fonts/BertolSerif-Display.woff2", weight: "340", style: "normal" }],
+  variable: "--font-display",
+  display: "swap",
+  adjustFontFallback: "Times New Roman",
+  fallback: ["Georgia", "Times New Roman", "serif"],
+});
+
+// Italic for the one set sentence per page (experience line, chapter intros):
+// same source, opsz 24, wght 400. Not preloaded: it is never in the first screen
+// on phones, and the browser fetches it only where it is used.
+export const italicFont = localFont({
+  src: [{ path: "../app/fonts/BertolSerif-Italic.woff2", weight: "400", style: "italic" }],
+  variable: "--font-italic",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: "Times New Roman",
+  fallback: ["Georgia", "Times New Roman", "serif"],
+});
+
+export const fontVariables = `${textFont.variable} ${headingFont.variable} ${digitFont.variable} ${displayFont.variable} ${italicFont.variable}`;

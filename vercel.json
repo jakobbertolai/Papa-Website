@@ -1,4 +1,12 @@
 {
+  "redirects": [
+    { "source": "/praxis/", "destination": "/kontakt/#anfahrt", "permanent": true },
+    { "source": "/leistungen/manuelle-medizin/", "destination": "/leistungen/#manuelle-medizin", "permanent": true },
+    { "source": "/leistungen/infiltrationen/", "destination": "/leistungen/#infiltrationen", "permanent": true },
+    { "source": "/it/studio/", "destination": "/it/contatto/#come-arrivare", "permanent": true },
+    { "source": "/it/prestazioni/medicina-manuale/", "destination": "/it/prestazioni/#medicina-manuale", "permanent": true },
+    { "source": "/it/prestazioni/infiltrazioni/", "destination": "/it/prestazioni/#infiltrazioni", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",
