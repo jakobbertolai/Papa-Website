@@ -8,7 +8,6 @@
 
 import type { ReactNode } from "react";
 import MobileMenu from "./MobileMenu";
-import Todo from "./Todo";
 import {
   accessFacts,
   address,
@@ -330,7 +329,7 @@ function CallPanel({ language }: LangProps) {
 }
 
 // Answers from Dr. Bertol of 24.12.2026 worked in (outputs/etappe-3/1-gespraech-dr-bertol.md).
-// Every <Todo> is an answer still missing from him; production builds fail on them.
+// Open answers go in as <Todo> (components/Todo.tsx); production builds fail on them.
 function Home({ language }: LangProps) {
   const de = language === "de";
   const text = labels[language];
@@ -348,13 +347,11 @@ function Home({ language }: LangProps) {
             <p className="eyebrow">
               <strong>{practice.name}</strong> · {de ? "Facharzt für Orthopädie · Meran" : "Specialista in ortopedia · Merano"}
             </p>
-            {/* Kernsatz: Jakob's proposal of 24.12.2026, awaiting Dr. Bertol's approval (F20). */}
+            {/* Kernsatz, approved 24.12.2026 (F20). */}
             <h1>
-              <Todo q="F20" quiet>
-                {de
-                  ? "Orthopädische Visite und konservative Behandlung von Wirbelsäule und Gelenken."
-                  : "Visita ortopedica e trattamento conservativo della colonna vertebrale e delle articolazioni."}
-              </Todo>
+              {de
+                ? "Orthopädische Visite und konservative Behandlung von Wirbelsäule und Gelenken."
+                : "Visita ortopedica e trattamento conservativo della colonna vertebrale e delle articolazioni."}
             </h1>
             <p className="lead hero-lead">{c.lead}</p>
             {/* One call target: label and number together, so the number stays readable for landline callers. */}
@@ -389,6 +386,8 @@ function Home({ language }: LangProps) {
       <Regions language={language} />
 
       <Band title={de ? "Ihr erster Termin" : "La prima visita"} tone="stone" headingId="visit-title">
+        {/* Überweisung (F3), Bitte mitbringen (F4) and Sprachen (F6) come back here as
+            rows once Dr. Bertol has answered (left out for go-live, 24.12.2026). */}
         <dl className="visit-list">
           <div>
             <dt>{de ? "Termin" : "Appuntamento"}</dt>
@@ -399,24 +398,12 @@ function Home({ language }: LangProps) {
             </dd>
           </div>
           <div>
-            <dt>{de ? "Überweisung" : "Impegnativa"}</dt>
-            <dd><Todo q="F3">{de ? "nötig, nicht nötig oder je nach Fall" : "necessaria o no"}</Todo></dd>
-          </div>
-          <div>
-            <dt>{de ? "Bitte mitbringen" : "Porti con sé"}</dt>
-            <dd><Todo q="F4">{de ? "Befunde, Bilder, Medikamentenliste …" : "referti, immagini, elenco farmaci …"}</Todo></dd>
-          </div>
-          <div>
             <dt>{de ? "Rechnung" : "Fattura"}</dt>
             <dd>
               {de
                 ? "Für jede Zahlung erhalten Sie eine Rechnung, direkt in der Praxis oder per Post nach Hause."
                 : "Per ogni pagamento riceve una fattura, direttamente in studio o per posta a casa."}
             </dd>
-          </div>
-          <div>
-            <dt>{de ? "Sprachen" : "Lingue"}</dt>
-            <dd><Todo q="F6">{de ? "Deutsch, Italienisch …" : "tedesco, italiano …"}</Todo></dd>
           </div>
         </dl>
       </Band>
