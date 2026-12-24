@@ -5,7 +5,6 @@ import { address, phone, routes, siteUrl, type Language, type PageName } from ".
 // Routes and practice data come from site.ts.
 
 const tel = phone.display;
-const street = address.street;
 
 const titles: Record<Language, Record<PageName, string>> = {
   de: {
@@ -38,18 +37,18 @@ const descriptions: Record<Language, Record<PageName, string>> = {
     services: `Behandlungsschwerpunkte der Praxis Dr. Erich Bertol in Meran. Termine über das Sekretariat: ${tel}.`,
     manualMedicine: `Manuelle Medizin in der Praxis Dr. Erich Bertol in Meran: Der Tastbefund führt zu einer Diagnose. Termine über das Sekretariat: ${tel}.`,
     infiltrations: `Infiltrationen in der Praxis Dr. Erich Bertol in Meran: gezieltes Einbringen von Medikamenten am Bewegungsapparat. Termine über das Sekretariat: ${tel}.`,
-    practice: `Praxis Dr. Erich Bertol in Meran, ${street}. Termine telefonisch über das Sekretariat: ${tel}.`,
+    practice: `Praxis Dr. Erich Bertol in Meran, ${address.street.de}. Termine telefonisch über das Sekretariat: ${tel}.`,
     about: "Werdegang von Dr. Erich Bertol, Facharzt für Orthopädie in Meran.",
     contact: `Kontakt zur Praxis Dr. Erich Bertol in Meran. Termine telefonisch über das Sekretariat: ${tel}.`,
     imprint: "Impressum der Praxis Dr. Erich Bertol, Meran.",
     privacy: "Datenschutzhinweise der Praxis Dr. Erich Bertol, Meran.",
   },
   it: {
-    home: `Ortopedico a Merano (Burgraviato): studio del Dr. Erich Bertol, specialista in ortopedia conservativa. Appuntamenti telefonici tramite la segreteria: ${tel}.`,
+    home: `Ortopedico a Merano (Burgraviato): studio di ortopedia conservativa del Dr. Erich Bertol, specialista in ortopedia. Appuntamenti telefonici tramite la segreteria: ${tel}.`,
     services: `Ambiti di trattamento dello studio del Dr. Erich Bertol a Merano. Appuntamenti tramite la segreteria: ${tel}.`,
     manualMedicine: `Medicina manuale nello studio del Dr. Erich Bertol a Merano: il reperto palpatorio porta a una diagnosi. Appuntamenti tramite la segreteria: ${tel}.`,
     infiltrations: `Infiltrazioni nello studio del Dr. Erich Bertol a Merano: somministrazione mirata di farmaci a livello dell’apparato locomotore. Appuntamenti tramite la segreteria: ${tel}.`,
-    practice: `Studio del Dr. Erich Bertol a Merano, ${street}. Appuntamenti telefonici tramite la segreteria: ${tel}.`,
+    practice: `Studio del Dr. Erich Bertol a Merano, ${address.street.it}. Appuntamenti telefonici tramite la segreteria: ${tel}.`,
     about: "Percorso professionale del Dr. Erich Bertol, specialista in ortopedia a Merano.",
     contact: `Contatti dello studio del Dr. Erich Bertol a Merano. Appuntamenti telefonici tramite la segreteria: ${tel}.`,
     imprint: "Note legali dello studio del Dr. Erich Bertol, Merano.",

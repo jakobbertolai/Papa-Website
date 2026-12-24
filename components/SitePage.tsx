@@ -4,6 +4,7 @@
 import MobileMenu from "./MobileMenu";
 import Todo from "./Todo";
 import {
+  accessFacts,
   address,
   addressLine,
   cityLine,
@@ -35,7 +36,7 @@ const labels = {
     methods: "Schmerztherapie und Prävention durch:",
     specialty: "Facharzt für Orthopädie",
     appointment: "Termin über das Sekretariat",
-    hours: "Keine festen Sprechzeiten, Termine nur nach Vereinbarung mit dem Sekretariat",
+    hours: "Termine nach Vereinbarung. Das Sekretariat ist tagsüber telefonisch erreichbar, auch am Wochenende.",
     call: "Sekretariat anrufen",
     map: "Karte öffnen",
     skip: "Zum Inhalt springen",
@@ -57,7 +58,7 @@ const labels = {
     methods: "Terapia del dolore e prevenzione mediante:",
     specialty: "Specialista in ortopedia",
     appointment: "Appuntamenti tramite segreteria",
-    hours: "Nessun orario fisso di ricevimento, visite solo su appuntamento con la segreteria",
+    hours: "Visite su appuntamento. La segreteria è raggiungibile telefonicamente durante il giorno, anche nel fine settimana.",
     call: "Chiama la segreteria",
     map: "Apri la mappa",
     skip: "Vai al contenuto",
@@ -84,7 +85,7 @@ const structuredData = {
   vatID: practice.vatNumber,
   address: {
     "@type": "PostalAddress",
-    streetAddress: address.street,
+    streetAddress: address.street.de,
     postalCode: address.postalCode,
     addressLocality: address.city.de,
     addressRegion: address.region,
@@ -175,6 +176,8 @@ function Footer({ language }: Pick<PageProps, "language">) {
           <a href={routes[language].imprint}>{text.imprint}</a>
           <a href={routes[language].privacy}>{text.privacy}</a>
         </div>
+        {/* Tree logo: kept at Dr. Bertol's wish (24.12.2026), small and in the corner only. */}
+        <img className="footer-orthopedic-logo" src="/orthopedic-logo.png" alt="" width={283} height={260} loading="lazy" />
       </div>
     </footer>
   );
@@ -218,12 +221,16 @@ function Location({ language, variant = "dark" }: Pick<PageProps, "language"> & 
     <section className={`location-block location-block--${variant}`} aria-labelledby="location-title">
       <h2 id="location-title">{address.city[language]}</h2>
       <p>
-        {address.street}
+        {address.street[language]}
         <br />
         {cityLine(language)}
       </p>
+      <ul className="location-facts">
+        {accessFacts(language).map((fact) => (
+          <li key={fact}>{fact}</li>
+        ))}
+      </ul>
       <p>{text.hours}</p>
-      <p>{language === "de" ? "Barrierefreier Zugang" : "Accesso senza barriere"}</p>
       <a className="button" href={practice.mapUrl} target="_blank" rel="noreferrer">
         {text.map}
       </a>
@@ -241,7 +248,7 @@ function CallPanel({ language }: Pick<PageProps, "language">) {
           <p>
             {de
               ? "Für Termine und organisatorische Fragen wenden Sie sich bitte telefonisch an das Sekretariat."
-              : "Per appuntamenti e questioni organizzative, contattate telefonicamente la segreteria."}
+              : "Per appuntamenti e questioni organizzative si rivolga telefonicamente alla segreteria."}
           </p>
         </div>
         <a className="phone-link" href={phone.href}>{phone.display}</a>
@@ -250,8 +257,9 @@ function CallPanel({ language }: Pick<PageProps, "language">) {
   );
 }
 
-// Draft for Etappe 4 ("Der Befund"). Texts: outputs/texte-umbau-de-it.md.
-// Every <Todo> is an answer still missing from Dr. Bertol.
+// Draft for Etappe 4 ("Der Befund"). Texts: outputs/texte-umbau-de-it.md, answers from
+// Dr. Bertol of 24.12.2026 worked in. Every <Todo> is an answer still missing from him.
+// The statement (home-statement) is a proposal and still needs his approval (F20).
 function Home({ language }: Pick<PageProps, "language">) {
   const de = language === "de";
   const text = labels[language];
@@ -266,10 +274,11 @@ function Home({ language }: Pick<PageProps, "language">) {
         ["2002–2006", "Medico dirigente di ortopedia, ospedale di Merano"],
         ["dal 2006", "Studio di ortopedia conservativa"],
       ];
-  // Regions are placeholders until Dr. Bertol names them (F15) and describes them (F16).
+  // Named by Dr. Bertol (24.12.2026): joints, spine, neck, knees, elbows, shoulders and more.
+  // Ordered head to foot. No sentence per region: he gave none (F16 dropped).
   const regions = de
-    ? ["Rücken", "Nacken", "Schulter", "Hüfte", "Knie"]
-    : ["Schiena", "Collo", "Spalla", "Anca", "Ginocchio"];
+    ? ["Wirbelsäule", "Nacken", "Schulter", "Ellenbogen", "Knie"]
+    : ["Colonna vertebrale", "Collo", "Spalla", "Gomito", "Ginocchio"];
   const methods = [
     {
       href: routes[language].manualMedicine,
@@ -291,14 +300,12 @@ function Home({ language }: Pick<PageProps, "language">) {
     <>
       <section className="home-hero">
         <div>
-          {/* Decorative: low priority, so React does not preload it next to the portrait (the LCP image). */}
-          <img className="home-orthopedic-logo" src="/orthopedic-logo.png" alt="" width={283} height={260} fetchPriority="low" />
           <h1>{practice.name}</h1>
           <p className="home-hero-role">{de ? "Facharzt für Orthopädie · Meran" : "Specialista in ortopedia · Merano"}</p>
           <p className="home-statement">
             {de
-              ? "Früher Wirbelsäulenchirurg am Krankenhaus Meran, heute konservativer Orthopäde."
-              : "Già chirurgo della colonna vertebrale all’ospedale di Merano, oggi ortopedico conservativo."}
+              ? "Orthopädische Visite und konservative Behandlung von Wirbelsäule und Gelenken."
+              : "Visita ortopedica e trattamento conservativo della colonna vertebrale e delle articolazioni."}
           </p>
           <p className="home-lead">
             {de
@@ -313,8 +320,9 @@ function Home({ language }: Pick<PageProps, "language">) {
             </a>
           </div>
           <p className="home-appointment">
-            {de ? "Termin über das Sekretariat, erreichbar " : "Appuntamenti tramite segreteria, raggiungibile "}
-            <Todo q="F1">{de ? "Tage und Uhrzeiten" : "giorni e orari"}</Todo>
+            {de
+              ? "Termin über das Sekretariat, tagsüber auch am Wochenende erreichbar."
+              : "Appuntamenti tramite la segreteria, raggiungibile di giorno anche nel fine settimana."}
           </p>
         </div>
         <Portrait language={language} />
@@ -332,15 +340,20 @@ function Home({ language }: Pick<PageProps, "language">) {
       </section>
 
       <section className="section home-regions" aria-labelledby="regions-title">
-        <h2 id="regions-title">{de ? "Wo haben Sie Beschwerden?" : "Dove avverte dolore?"}</h2>
+        <h2 id="regions-title">{de ? "Behandlungsschwerpunkte" : "Ambiti di trattamento"}</h2>
+        <p className="regions-lead">
+          {de
+            ? "Dr. Bertol untersucht und behandelt vor allem Gelenke und die Wirbelsäule:"
+            : "Il Dr. Bertol visita e tratta soprattutto le articolazioni e la colonna vertebrale:"}
+        </p>
         <ul className="region-list">
           {regions.map((region) => (
-            <li key={region}>
-              <h3><Todo q="F15">{region}</Todo></h3>
-              <p><Todo q="F16">{de ? "Ein Satz zu typischen Beschwerden" : "Una frase sui disturbi tipici"}</Todo></p>
-            </li>
+            <li key={region}>{region}</li>
           ))}
         </ul>
+        <p className="regions-more">
+          {de ? "und viele weitere Gelenke und Körperregionen." : "e molte altre articolazioni e parti del corpo."}
+        </p>
       </section>
 
       <section className="quiet-band">
@@ -353,8 +366,7 @@ function Home({ language }: Pick<PageProps, "language">) {
                 <dd>
                   {de ? "Telefonisch über das Sekretariat, " : "Telefonicamente tramite la segreteria, "}
                   <a href={phone.href}>{phone.display}</a>
-                  {de ? ", erreichbar " : ", raggiungibile "}
-                  <Todo q="F1">{de ? "Zeiten" : "orari"}</Todo>
+                  {de ? ", tagsüber auch am Wochenende erreichbar" : ", raggiungibile di giorno anche nel fine settimana"}
                 </dd>
               </div>
               <div>
@@ -366,8 +378,12 @@ function Home({ language }: Pick<PageProps, "language">) {
                 <dd><Todo q="F4">{de ? "Befunde, Bilder, Medikamentenliste …" : "referti, immagini, elenco farmaci …"}</Todo></dd>
               </div>
               <div>
-                <dt>{de ? "Kosten" : "Costi"}</dt>
-                <dd><Todo q="F5">{de ? "privat, Zusatzversicherung …" : "privato, assicurazione integrativa …"}</Todo></dd>
+                <dt>{de ? "Rechnung" : "Fattura"}</dt>
+                <dd>
+                  {de
+                    ? "Für jede Zahlung erhalten Sie eine Rechnung, direkt in der Praxis oder per Post nach Hause."
+                    : "Per ogni pagamento riceve una fattura, direttamente in studio o per posta a casa."}
+                </dd>
               </div>
               <div>
                 <dt>{de ? "Sprachen" : "Lingue"}</dt>
@@ -395,18 +411,14 @@ function Home({ language }: Pick<PageProps, "language">) {
           <div className="home-location-text">
             <h2 id="location-title">{address.city[language]}</h2>
             <p className="home-location-address">
-              {address.street}
+              {address.street[language]}
               <br />
               {cityLine(language)}
             </p>
             <ul className="home-location-facts">
-              <li>
-                {de ? "Barrierefreier Zugang" : "Accesso senza barriere"}
-                {", "}
-                <Todo q="F7">{de ? "Stockwerk, Aufzug" : "piano, ascensore"}</Todo>
-              </li>
-              <li>{de ? "Parken: " : "Parcheggio: "}<Todo q="F8">{de ? "wo und wie weit" : "dove e a che distanza"}</Todo></li>
-              <li>{de ? "Bus: " : "Autobus: "}<Todo q="F9">{de ? "Haltestelle, Linie, Gehzeit" : "fermata, linea, minuti a piedi"}</Todo></li>
+              {accessFacts(language).map((fact) => (
+                <li key={fact}>{fact}</li>
+              ))}
               <li>{text.hours}</li>
             </ul>
             <a className="button button-on-dark" href={practice.mapUrl} target="_blank" rel="noreferrer">
@@ -573,7 +585,7 @@ function Contact({ language }: Pick<PageProps, "language">) {
         <p className="intro-copy">
           {de
             ? "Für Termine und organisatorische Fragen wenden Sie sich bitte telefonisch an das Sekretariat."
-            : "Per appuntamenti e questioni organizzative, contattate telefonicamente la segreteria."}
+            : "Per appuntamenti e questioni organizzative si rivolga telefonicamente alla segreteria."}
         </p>
       </section>
       <section className="page-grid contact-grid">
@@ -631,7 +643,7 @@ function Legal({ language, page }: PageProps) {
         <section className="legal-content">
           <div className="legal-row">
             <h2>{de ? "Verantwortlicher" : "Titolare del trattamento"}</h2>
-            <p>Dr. Erich Bertol<br />{address.street}<br />{cityLine(language)}<br />Tel. {phone.display}</p>
+            <p>Dr. Erich Bertol<br />{address.street[language]}<br />{cityLine(language)}<br />Tel. {phone.display}</p>
           </div>
           <div className="legal-row">
             <h2>{de ? "Daten auf dieser Website" : "Dati su questo sito"}</h2>
@@ -654,7 +666,7 @@ function Legal({ language, page }: PageProps) {
       <section className="legal-content">
         <div className="legal-row">
           <h2>{de ? "Verantwortlich für die Inhalte" : "Responsabile dei contenuti"}</h2>
-          <p>Dr. Erich Bertol<br />{text.specialty}<br />{address.street}<br />{cityLine(language)}<br />Tel. {phone.display}</p>
+          <p>Dr. Erich Bertol<br />{text.specialty}<br />{address.street[language]}<br />{cityLine(language)}<br />Tel. {phone.display}</p>
         </div>
         <div className="legal-row">
           <h2>{de ? "Berufsbezeichnung" : "Titolo professionale"}</h2>

@@ -57,7 +57,8 @@ export const practice = {
     international: "+39 0473 661012",
   },
   address: {
-    street: "Otto-Huber-Straße 45",
+    // Official bilingual street name; Italian pages use "Via Otto Huber 45" (confirmed 24.12.2026).
+    street: { de: "Otto-Huber-Straße 45", it: "Via Otto Huber 45" } as Record<Language, string>,
     postalCode: "39012",
     city: { de: "Meran", it: "Merano" } as Record<Language, string>,
     region: "BZ",
@@ -75,7 +76,26 @@ export function cityLine(language: Language) {
   return `${address.postalCode} ${address.city[language]}`;
 }
 
-/** "Otto-Huber-Straße 45, 39012 Meran" */
+/** "Otto-Huber-Straße 45, 39012 Meran" or "Via Otto Huber 45, 39012 Merano" */
 export function addressLine(language: Language) {
-  return `${address.street}, ${cityLine(language)}`;
+  return `${address.street[language]}, ${cityLine(language)}`;
+}
+
+/** How to find and reach the practice (all confirmed by Dr. Bertol, 24.12.2026). */
+export function accessFacts(language: Language): string[] {
+  return language === "de"
+    ? [
+        "Erdgeschoss, barrierefreier Zugang",
+        "Vordereingang mit Klingel und Praxisschild",
+        "Parken direkt an der Praxis",
+        "Bushaltestelle Rennweg: 10 Minuten zu Fuß",
+        "Bahnhof Meran: 20 Minuten zu Fuß",
+      ]
+    : [
+        "Piano terra, accesso senza barriere",
+        "Ingresso principale con campanello e targa dello studio",
+        "Parcheggio direttamente presso lo studio",
+        "Fermata dell’autobus Via delle Corse (Rennweg): 10 minuti a piedi",
+        "Stazione di Merano: 20 minuti a piedi",
+      ];
 }

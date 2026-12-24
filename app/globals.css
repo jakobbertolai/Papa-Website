@@ -189,7 +189,6 @@ h3 { font-family: var(--font-sans); font-size: var(--step-lg); font-weight: 700;
 .page-back { margin: 0 0 1.2rem; }
 .hero-portrait { aspect-ratio: 4 / 5; overflow: hidden; background: var(--quiet); }
 .hero-photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 80% 50%; }
-.home-orthopedic-logo { display: block; width: clamp(4rem, 7vw, 5.5rem); height: auto; margin-bottom: 1.6rem; }
 .home-statement { max-width: 30rem; margin: var(--space-5) 0 0; font-family: var(--font-serif); font-size: var(--step-xl); line-height: 1.2; letter-spacing: -.02em; }
 .home-lead { max-width: 36rem; margin: var(--space-4) 0 0; font-size: var(--step-lg); }
 
@@ -200,11 +199,11 @@ h3 { font-family: var(--font-sans); font-size: var(--step-lg); font-weight: 700;
 .experience-when { color: var(--accent); font-weight: 700; }
 .experience-what { font-size: var(--step-lg); line-height: 1.35; }
 
-/* Regions: a typographic index, not cards. */
+/* Regions: a typographic index, not cards. The names run as one line of serif words. */
 .home-regions h2 { max-width: 20ch; }
-.region-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--space-6) var(--space-7); margin: var(--space-6) 0 0; padding: 0; list-style: none; }
-.region-list h3 { font-family: var(--font-serif); font-size: var(--step-xl); font-weight: 400; letter-spacing: -.02em; }
-.region-list p { margin: var(--space-2) 0 0; }
+.regions-lead { max-width: 36rem; margin: var(--space-4) 0 0; font-size: var(--step-lg); }
+.region-list { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-7); margin: var(--space-5) 0 0; padding: 0; list-style: none; font-family: var(--font-serif); font-size: var(--step-xl); line-height: 1.2; letter-spacing: -.02em; }
+.regions-more { margin: var(--space-4) 0 0; color: var(--ink-soft); font-size: var(--step-lg); }
 
 /* First visit and methods. */
 .home-visit { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: var(--space-8); align-items: start; }
@@ -296,6 +295,8 @@ h3 { font-family: var(--font-sans); font-size: var(--step-lg); font-weight: 700;
 .location-block { padding: var(--space-6); color: var(--on-dark); background: var(--ink); }
 .location-block h2 { color: var(--on-dark); }
 .location-block p { margin: .8rem 0; color: var(--on-dark-soft); }
+.location-facts { margin: .8rem 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); color: var(--on-dark-soft); }
+.location-block--light .location-facts { color: var(--ink-soft); }
 .location-block .button { margin-top: 1.1rem; border-color: var(--on-dark); color: var(--on-dark); }
 .location-block:not(.location-block--light) a:focus-visible { outline-color: var(--on-dark); }
 .location-block--light { border: 1px solid var(--line); color: var(--ink); background: var(--paper); }
@@ -326,6 +327,8 @@ h3 { font-family: var(--font-sans); font-size: var(--step-lg); font-weight: 700;
 .footer-inner a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); }
 .footer-legal { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: -.6rem; }
 .footer-legal a { text-decoration: none; transition: color 150ms ease; }
+/* Tree logo, small, in the footer corner of every page (Dr. Bertol, 24.12.2026). */
+.footer-orthopedic-logo { display: block; width: 2.75rem; height: auto; flex: none; align-self: center; mix-blend-mode: multiply; } /* multiply: the PNG has a white background */
 @media (hover: hover) and (pointer: fine) {
   .footer-legal a:hover { color: var(--accent); }
 }
