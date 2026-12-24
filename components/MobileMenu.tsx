@@ -95,6 +95,11 @@ export default function MobileMenu({
         </a>
         <p className="mobile-menu-address">{address}</p>
       </nav>
+      {/* Dims the page while the menu is open. It sits inside the header, so the
+          pointerdown handler above ignores it; its own click closes the menu and the
+          tap goes no further, so it cannot open a link underneath. Touch and mouse only: keyboard
+          users close with Escape or the menu button, screen readers never meet it. */}
+      <div className="menu-scrim" data-open={menuOpen} aria-hidden="true" onClick={close} />
     </header>
   );
 }
