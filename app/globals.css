@@ -8,11 +8,17 @@
   --line: #d5dcda;
   --on-dark: #ffffff;
   --on-dark-soft: #e2e9e8;
-  --shadow: var(--shadow);
+  --shadow: rgba(23, 47, 64, .08);
+  --scrim: rgb(23 47 64 / .18);
 
-  /* Type: two families, five sizes. --font-text / --font-heading come from
-     next/font (components/fonts.ts); the fallbacks apply if they fail to load. */
-  --font-sans: var(--font-text, Arial, Helvetica, sans-serif);
+  /* Motion: one curve for things that arrive, quick exits. */
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+
+  /* Type: two families, five sizes. --font-text / --font-heading come from next/font
+     (components/fonts.ts); the fallbacks apply if they fail to load. "digitFont" covers
+     only 0–9 (serif digits instead of Atkinson's slashed zero); it is named directly,
+     see the comment on digitFont in fonts.ts. */
+  --font-sans: "digitFont", var(--font-text, Arial, Helvetica, sans-serif);
   --font-serif: var(--font-heading, Georgia, "Times New Roman", serif);
   --step-sm: .875rem;                          /* meta, navigation, footer */
   --step-base: 1rem;                           /* running text, buttons */
@@ -46,7 +52,9 @@ body {
 
 a { color: inherit; }
 
-button, a { -webkit-tap-highlight-color: transparent; }
+/* The browser's grey tap flash is off; every tappable element has its own :active
+   state instead (search for ":active"). manipulation drops the double-tap delay. */
+button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
 a:focus-visible,
 button:focus-visible {
@@ -54,15 +62,17 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
-/* Reduced motion: no movement, but short colour changes stay as feedback. */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    transition-property: color, background-color, border-color, opacity !important;
-    transition-duration: 120ms !important;
-    animation: none !important;
-  }
-  .button:active, .phone-link:active, .sticky-cta a:active { transform: none; }
-}
+/* Page changes, including DE ↔ IT, cross-fade instead of cutting hard. Only opacity,
+   never a slide (a slide would rank one language before the other). Header and
+   sticky bar have their own names, so they stay still while the page fades.
+   Browsers without cross-document view transitions keep the normal page load. */
+@view-transition { navigation: auto; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 200ms; animation-timing-function: var(--ease-out); }
+.site-header { view-transition-name: site-header; }
+.sticky-cta { view-transition-name: sticky-cta; }
+
+/* Reduced motion: see the block at the end of this file (it must come last to win). */
 
 h1, h2, h3 { text-wrap: balance; }
 p, li { text-wrap: pretty; }
@@ -125,15 +135,22 @@ p, li { text-wrap: pretty; }
   /* Fixed width so "Menü" → "Schließen" does not shift the header. */
   min-width: 6.75rem;
   justify-content: center;
+  transition: transform 140ms var(--ease-out), background-color 150ms ease;
 }
+.menu-button[aria-expanded="true"] { background: var(--quiet); }
 
-.header-call { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-weight: 700; text-decoration: none; white-space: nowrap; transition: color 150ms ease; }
+.header-call { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-weight: 700; text-decoration: none; white-space: nowrap; transition: color 150ms ease, transform 140ms var(--ease-out); }
 .header-call-label { display: none; }
 @media (hover: hover) and (pointer: fine) {
   .header-call:hover { color: var(--ink); }
 }
 
-.mobile-menu { display: none; }
+/* Press feedback: the press lands at once (no transition while held), the
+   release eases back. Applies to touch and mouse alike. */
+.menu-button:active, .header-call:active { transform: scale(.97); transition-duration: 0ms; }
+.desktop-nav a:active, .language-link:active { color: var(--ink); transition-duration: 0ms; }
+
+.mobile-menu, .menu-scrim { display: none; }
 .mobile-menu .mobile-menu-call { color: var(--accent); font-size: var(--step-lg); }
 .mobile-menu-address { margin: .6rem 0 0; color: var(--ink-soft); font-size: var(--step-sm); }
 
@@ -170,6 +187,7 @@ h3 { font-family: var(--font-sans); font-size: var(--step-lg); font-weight: 700;
 @media (hover: hover) and (pointer: fine) {
   .home-services-link a:hover, .page-back a:hover { color: var(--ink); }
 }
+.home-services-link a:active, .page-back a:active { color: var(--ink); transition-duration: 0ms; }
 .page-back { margin: 0 0 1.2rem; }
 .hero-portrait { aspect-ratio: 4 / 5; overflow: hidden; background: var(--quiet); }
 .hero-photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 80% 50%; }
@@ -190,10 +208,12 @@ h3 { font-family: var(--font-sans); font-size: var(--step-lg); font-weight: 700;
   color: var(--ink);
   font-weight: 700;
   text-decoration: none;
-  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 160ms ease-out;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 140ms var(--ease-out);
 }
 .button-accent { border-color: var(--accent); color: var(--on-dark); background: var(--accent); }
-.button:active { transform: scale(.97); }
+.button:active { transform: scale(.97); transition-duration: 0ms; }
+/* The big call button would shrink by ~7 px at .97; .98 keeps the press visible but calm. */
+.home-call-button:active { transform: scale(.98); }
 @media (hover: hover) and (pointer: fine) {
   .button:hover { color: var(--on-dark); background: var(--ink); }
   .button-accent:hover { border-color: var(--ink); background: var(--ink); }
@@ -217,6 +237,7 @@ h3 { font-family: var(--font-sans); font-size: var(--step-lg); font-weight: 700;
 @media (hover: hover) and (pointer: fine) {
   .treatment-list a:hover { color: var(--accent); }
 }
+.treatment-list a:active { color: var(--accent); transition-duration: 0ms; }
 
 
 .page-grid { width: var(--page); margin: 0 auto; padding: 0 0 var(--space-8); display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(15rem, .55fr); gap: clamp(2rem, 7vw, 8rem); }
@@ -226,7 +247,7 @@ h3 { font-family: var(--font-sans); font-size: var(--step-lg); font-weight: 700;
 
 .timeline { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .timeline li { display: grid; grid-template-columns: 6.25rem 1fr; gap: var(--space-4); padding: 1.15rem 0; border-bottom: 1px solid var(--line); }
-.timeline time { color: var(--accent); font-size: var(--step-base); font-weight: 700; white-space: nowrap; }
+.timeline .timeline-year { color: var(--accent); font-size: var(--step-base); font-weight: 700; white-space: nowrap; }
 .timeline span { color: var(--ink-soft); }
 
 .location-block { padding: var(--space-6); color: var(--on-dark); background: var(--ink); }
@@ -249,8 +270,9 @@ h3 { font-family: var(--font-sans); font-size: var(--step-lg); font-weight: 700;
 .call-panel-section { width: var(--page); margin: 0 auto; padding: 0 0 var(--space-8); }
 .contact-location-section { padding-top: var(--space-7); }
 .practice-contact-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, .95fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
-.phone-link { display: inline-block; color: var(--accent); font-size: var(--step-xl); font-weight: 700; text-decoration: none; white-space: nowrap; transition: transform 160ms ease-out; }
-.phone-link:active { transform: scale(.97); }
+.phone-link { display: inline-block; color: var(--accent); font-size: var(--step-xl); font-weight: 700; text-decoration: none; white-space: nowrap; transition: transform 140ms var(--ease-out); }
+.phone-link:active { transform: scale(.97); transition-duration: 0ms; }
+.phone-international { margin: .35rem 0 0; color: var(--ink-soft); font-size: var(--step-sm); }
 @media (hover: hover) and (pointer: fine) {
   .phone-link:hover { text-decoration: underline; }
 }
@@ -264,6 +286,7 @@ h3 { font-family: var(--font-sans); font-size: var(--step-lg); font-weight: 700;
 @media (hover: hover) and (pointer: fine) {
   .footer-legal a:hover { color: var(--accent); }
 }
+.footer-inner a:active { color: var(--accent); transition-duration: 0ms; }
 
 .legal-content { width: min(760px, var(--page)); margin: 0 auto; padding: 0 0 var(--space-8); }
 .legal-row { padding: 1.7rem 0; border-top: 1px solid var(--line); }
@@ -285,8 +308,43 @@ h3 { font-family: var(--font-sans); font-size: var(--step-lg); font-weight: 700;
   .brand-copy strong { font-size: var(--step-sm); }
   .desktop-nav { display: none; }
   .menu-button { display: inline-flex; }
-  .mobile-menu { position: absolute; top: 100%; left: 0; right: 0; margin: 0; padding: .4rem 1rem 1rem; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 12px 20px var(--shadow); }
-  .mobile-menu[data-open="true"] { display: grid; gap: .15rem; }
+  /* Menu: fades and drops 6 px in (180 ms), leaves faster (120 ms). Closed it stays
+     display: none, so it is out of the tab order and the accessibility tree; the
+     discrete display transition keeps it visible until the fade-out has finished.
+     Without @starting-style support it simply appears, as before. */
+  .header-inner { position: relative; z-index: 2; background: var(--paper); }
+  .mobile-menu {
+    position: absolute; top: 100%; left: 0; right: 0; z-index: 1;
+    margin: 0; padding: .4rem 1rem 1rem;
+    background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 12px 20px var(--shadow);
+    opacity: 0; transform: translateY(-6px);
+    transition: opacity 120ms ease-in, transform 120ms ease-in, display 120ms allow-discrete;
+  }
+  .mobile-menu[data-open="true"] {
+    display: grid; gap: .15rem;
+    opacity: 1; transform: none;
+    transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), display 180ms allow-discrete;
+  }
+  @starting-style {
+    .mobile-menu[data-open="true"] { opacity: 0; transform: translateY(-6px); }
+  }
+  /* Scrim behind the open menu: dims the page and catches the tap that closes the
+     menu, so that tap no longer also opens whatever link lies underneath. */
+  .menu-scrim {
+    position: fixed; inset: 0; z-index: 0;
+    display: none; opacity: 0;
+    background: var(--scrim);
+    transition: opacity 120ms ease-in, display 120ms allow-discrete;
+  }
+  .menu-scrim[data-open="true"] {
+    display: block; opacity: 1;
+    transition: opacity 180ms var(--ease-out), display 180ms allow-discrete;
+  }
+  @starting-style {
+    .menu-scrim[data-open="true"] { opacity: 0; }
+  }
+  .mobile-menu a { transition: color 150ms ease, background-color 150ms ease; }
+  .mobile-menu a:active { color: var(--accent); background: var(--quiet); transition-duration: 0ms; }
   .header-inner { gap: .6rem; }
   .header-call { border: 1px solid var(--accent); padding: .5rem .85rem; }
   .header-call-number { display: none; }
@@ -353,4 +411,19 @@ h3 { font-family: var(--font-sans); font-size: var(--step-lg); font-weight: 700;
 @media (max-width: 760px) and (max-height: 520px) {
   .sticky-cta { display: none; }
   .site-root { padding-bottom: 0; }
+}
+
+/* Reduced motion (last in the file, so it overrides every rule above with the
+   same specificity). Nothing moves or scales; colour changes stay as feedback,
+   and the menu, scrim and page changes become short fades without movement. */
+@media (prefers-reduced-motion: reduce) {
+  .button:active, .home-call-button:active, .phone-link:active, .sticky-cta a:active,
+  .menu-button:active, .header-call:active { transform: none; }
+  .button-accent:active, .sticky-cta .sticky-cta-call:active { background: var(--ink); border-color: var(--ink); }
+  @media (max-width: 760px) {
+    .mobile-menu { transform: none; transition: opacity 120ms ease-in, display 120ms allow-discrete; }
+    .mobile-menu[data-open="true"] { transition: opacity 180ms var(--ease-out), display 180ms allow-discrete; }
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation-duration: 120ms; }
 }

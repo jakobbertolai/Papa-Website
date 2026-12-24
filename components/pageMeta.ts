@@ -90,11 +90,20 @@ export function buildMetadata(language: Language, page: PageName): Metadata {
 }
 
 // Defaults for the root layout of each language (pages override title and description).
+// favicon.ico stays at the root for browsers and tools that request it without a <link>.
+export const siteIcons: Metadata["icons"] = {
+  icon: [
+    { url: "/favicon.svg", type: "image/svg+xml" },
+    { url: "/favicon.ico", sizes: "48x48" },
+  ],
+  apple: "/apple-touch-icon.png",
+};
+
 export function rootMetadata(language: Language): Metadata {
   return {
     metadataBase: new URL(siteUrl),
     title: titles[language].home,
     description: descriptions[language].home,
-    icons: { icon: "/favicon.svg" },
+    icons: siteIcons,
   };
 }

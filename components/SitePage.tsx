@@ -76,7 +76,9 @@ const structuredData = {
   alternateName: "Praxis Dr. Erich Bertol",
   url: `${siteUrl}/`,
   image: `${siteUrl}/dr-erich-bertol-hero.webp`,
-  medicalSpecialty: "Orthopedic",
+  logo: `${siteUrl}/eb-monogram.png`,
+  // schema.org has no "Orthopedic" value; orthopaedics is MedicalSpecialty "Musculoskeletal".
+  medicalSpecialty: "https://schema.org/Musculoskeletal",
   telephone: phone.international,
   vatID: practice.vatNumber,
   address: {
@@ -254,7 +256,8 @@ function Home({ language }: Pick<PageProps, "language">) {
     <>
       <section className="home-hero">
         <div>
-          <img className="home-orthopedic-logo" src="/orthopedic-logo.png" alt="" width={283} height={260} />
+          {/* Decorative: low priority, so React does not preload it next to the portrait (the LCP image). */}
+          <img className="home-orthopedic-logo" src="/orthopedic-logo.png" alt="" width={283} height={260} fetchPriority="low" />
           <h1>{practice.name}</h1>
           <p className="home-hero-role">{de ? "Facharzt für Orthopädie · Meran" : "Specialista in ortopedia · Merano"}</p>
           <p className="intro-copy">
@@ -430,7 +433,12 @@ function About({ language }: Pick<PageProps, "language">) {
         <ol className="timeline">
           {items.map(([year, item]) => (
             <li key={year}>
-              <time>{year}</time>
+              {/* A single year is a valid <time>; a range like "1992–1996" is not, so it stays text. */}
+              {/^\d{4}$/.test(year) ? (
+                <time className="timeline-year" dateTime={year}>{year}</time>
+              ) : (
+                <span className="timeline-year">{year}</span>
+              )}
               <span>{item}</span>
             </li>
           ))}
@@ -459,7 +467,14 @@ function Contact({ language }: Pick<PageProps, "language">) {
             <div>
               <h2>{de ? "Sekretariat" : "Segreteria"}</h2>
             </div>
-            <a className="phone-link" href={phone.href}>{phone.display}</a>
+            <div>
+              <a className="phone-link" href={phone.href}>{phone.display}</a>
+              {/* For guests dialling from a foreign phone: the national number alone fails there. */}
+              <p className="phone-international">
+                {de ? "Aus dem Ausland: " : "Dall’estero: "}
+                {phone.international}
+              </p>
+            </div>
           </div>
         </div>
       </section>
