@@ -1,12 +1,20 @@
 // Server component: renders every page body, header and footer in both languages.
 // Only the mobile menu (MobileMenu.tsx) runs in the browser.
+//
+// Layout (Etappe 4, "Der Befund"): a 12-column grid (.grid inside .wrap). Section
+// headings sit in columns 1–4 (.sec-head), their content in 5–12 (.sec-body), on
+// every page the same left edge. Sections are told apart by surface (.band,
+// .band--stone, .band--dark), not by rules.
 
+import type { ReactNode } from "react";
 import MobileMenu from "./MobileMenu";
 import {
+  accessFacts,
   address,
   addressLine,
+  anchorHref,
+  anchors,
   cityLine,
-  navParent,
   phone,
   practice,
   routes,
@@ -19,6 +27,7 @@ type PageProps = {
   language: Language;
   page: PageName;
 };
+type LangProps = Pick<PageProps, "language">;
 
 const labels = {
   de: {
@@ -26,15 +35,12 @@ const labels = {
     close: "Schließen",
     home: "Start",
     services: "Leistungen",
-    practice: "Praxis",
     about: "Dr. Bertol",
     contact: "Kontakt",
     manualMedicine: "Manuelle Medizin",
     infiltrations: "Infiltrationen",
-    methods: "Schmerztherapie und Prävention durch:",
     specialty: "Facharzt für Orthopädie",
-    appointment: "Termin über das Sekretariat",
-    hours: "Keine festen Sprechzeiten, Termine nur nach Vereinbarung mit dem Sekretariat",
+    hours: "Termine nach Vereinbarung. Das Sekretariat ist tagsüber telefonisch erreichbar, auch am Wochenende.",
     call: "Sekretariat anrufen",
     map: "Karte öffnen",
     skip: "Zum Inhalt springen",
@@ -48,15 +54,12 @@ const labels = {
     close: "Chiudi",
     home: "Inizio",
     services: "Prestazioni",
-    practice: "Studio",
     about: "Dr. Bertol",
     contact: "Contatti",
     manualMedicine: "Medicina manuale",
     infiltrations: "Infiltrazioni",
-    methods: "Terapia del dolore e prevenzione mediante:",
     specialty: "Specialista in ortopedia",
-    appointment: "Appuntamenti tramite segreteria",
-    hours: "Nessun orario fisso di ricevimento, visite solo su appuntamento con la segreteria",
+    hours: "Visite su appuntamento. La segreteria è raggiungibile telefonicamente durante il giorno, anche nel fine settimana.",
     call: "Chiama la segreteria",
     map: "Apri la mappa",
     skip: "Vai al contenuto",
@@ -64,6 +67,36 @@ const labels = {
     footer: "Studio di ortopedia conservativa",
     imprint: "Note legali",
     privacy: "Privacy",
+  },
+};
+
+// Copy used on more than one page. Medical content only as confirmed by Dr. Bertol.
+const copy = {
+  de: {
+    lead: "Die Praxis untersucht und behandelt Beschwerden des Bewegungsapparats konservativ, also ohne Operation.",
+    appointment: "Termine vereinbaren Sie telefonisch über das Sekretariat. Es ist tagsüber erreichbar, auch am Wochenende.",
+    // \u00AD: soft hyphen. Long German titles in the narrow heading column break there.
+    regionsTitle: "Behandlungs\u00ADschwerpunkte",
+    regionsLead: "Dr. Bertol untersucht und behandelt vor allem Gelenke und die Wirbelsäule:",
+    // Named by Dr. Bertol (24.12.2026), ordered head to foot. No sentence per region (F16 dropped).
+    regions: ["Wirbelsäule", "Nacken", "Schulter", "Ellenbogen", "Knie"],
+    regionsMore: "und viele weitere Gelenke und Körperregionen.",
+    methodsTitle: "Behandlungs\u00ADmethoden",
+    manualMedicine: "Der Tastbefund führt zu einer Diagnose. Die therapeutische Mobilisation oder Manipulation kann der Diagnose folgen.",
+    infiltrations: "Gezieltes Einbringen von Medikamenten am Bewegungsapparat.",
+    accessTitle: "Anfahrt",
+  },
+  it: {
+    lead: "Lo studio visita e tratta i disturbi dell’apparato locomotore in modo conservativo, cioè senza intervento chirurgico.",
+    appointment: "Per un appuntamento si rivolga telefonicamente alla segreteria, raggiungibile durante il giorno, anche nel fine settimana.",
+    regionsTitle: "Ambiti di trattamento",
+    regionsLead: "Il Dr. Bertol visita e tratta soprattutto le articolazioni e la colonna vertebrale:",
+    regions: ["Colonna vertebrale", "Collo", "Spalla", "Gomito", "Ginocchio"],
+    regionsMore: "e molte altre articolazioni e parti del corpo.",
+    methodsTitle: "Metodi di trattamento",
+    manualMedicine: "Il reperto palpatorio porta a una diagnosi. La mobilizzazione o la manipolazione terapeutica può seguire la diagnosi.",
+    infiltrations: "Somministrazione mirata di farmaci a livello dell’apparato locomotore.",
+    accessTitle: "Come arrivare",
   },
 };
 
@@ -83,7 +116,7 @@ const structuredData = {
   vatID: practice.vatNumber,
   address: {
     "@type": "PostalAddress",
-    streetAddress: address.street,
+    streetAddress: address.street.de,
     postalCode: address.postalCode,
     addressLocality: address.city.de,
     addressRegion: address.region,
@@ -93,7 +126,7 @@ const structuredData = {
   availableLanguage: ["de", "it"],
 };
 
-function StickyCta({ language }: Pick<PageProps, "language">) {
+function StickyCta({ language }: LangProps) {
   const de = language === "de";
   return (
     <div className="sticky-cta" role="group" aria-label={de ? "Schnellkontakt" : "Contatto rapido"}>
@@ -109,11 +142,10 @@ function Header({ language, page }: PageProps) {
   const languageTarget: Language = language === "de" ? "it" : "de";
   const languageLabel = language === "de" ? "IT" : "DE";
   const navItems: PageName[] = ["home", "services", "about", "contact"];
-  const currentNav = navParent[page] ?? page;
   const links = navItems.map((item) => ({
     href: routes[language][item],
-    label: text[item],
-    current: currentNav === item,
+    label: text[item as keyof typeof text],
+    current: page === item,
   }));
 
   return (
@@ -152,42 +184,54 @@ function Header({ language, page }: PageProps) {
   );
 }
 
-function Footer({ language }: Pick<PageProps, "language">) {
+// Closing gesture: the name large across the page, the mandatory details below.
+function Footer({ language }: LangProps) {
   const de = language === "de";
   const text = labels[language];
   return (
     <footer className="site-footer">
-      <div className="footer-inner">
-        <div>
-          <strong>{practice.name}</strong>
-          <br />
-          {text.footer}
-          <br />
-          {de ? "MwSt.-Nr." : "P. IVA"} {practice.vatNumber}
-        </div>
-        <div>
-          {addressLine(language)}
-          <br />
-          <a href={phone.href}>{phone.display}</a>
-        </div>
-        <div className="footer-legal">
-          <a href={routes[language].imprint}>{text.imprint}</a>
-          <a href={routes[language].privacy}>{text.privacy}</a>
+      <div className="wrap">
+        <p className="footer-name">{practice.name}</p>
+        <div className="grid footer-grid">
+          <p className="footer-practice">
+            {text.footer}
+            <br />
+            {de ? "MwSt.-Nr." : "P. IVA"} {practice.vatNumber}
+          </p>
+          <p className="footer-address">
+            {addressLine(language)}
+            <br />
+            <a href={phone.href}>{phone.display}</a>
+          </p>
+          <div className="footer-legal">
+            <a href={routes[language].imprint}>{text.imprint}</a>
+            <a href={routes[language].privacy}>{text.privacy}</a>
+            {/* Tree logo: kept at Dr. Bertol's wish (24.12.2026), small and in the corner only. */}
+            <img className="footer-orthopedic-logo" src="/orthopedic-logo.png" alt="" width={283} height={260} loading="lazy" />
+          </div>
         </div>
       </div>
     </footer>
   );
 }
 
-function Portrait({ language }: Pick<PageProps, "language">) {
+// Interim portrait until the photo shoot (etappe-3/4-fototermin.md): the 4:5 crop
+// of the wide photo keeps the blurred monitor out of the frame.
+function Portrait({ language, priority = false }: LangProps & { priority?: boolean }) {
   return (
-    <div className="hero-portrait">
-      <img className="hero-photo" src="/dr-erich-bertol-hero.webp" width={1800} height={680} fetchPriority="high" alt={labels[language].photo} />
-    </div>
+    <img
+      className="portrait-photo"
+      src="/dr-erich-bertol-hero.webp"
+      width={1800}
+      height={680}
+      fetchPriority={priority ? "high" : undefined}
+      loading={priority ? undefined : "lazy"}
+      alt={labels[language].photo}
+    />
   );
 }
 
-function WaitingRoomPhoto({ language, lazy = false }: Pick<PageProps, "language"> & { lazy?: boolean }) {
+function WaitingRoomPhoto({ language, lazy = false }: LangProps & { lazy?: boolean }) {
   return (
     <img
       className="practice-photo"
@@ -200,301 +244,382 @@ function WaitingRoomPhoto({ language, lazy = false }: Pick<PageProps, "language"
   );
 }
 
-function TreatmentList({ language }: Pick<PageProps, "language">) {
-  const text = labels[language];
+/** Section with the heading in columns 1–4 and the content in 5–12. */
+function Band({
+  id,
+  title,
+  tone,
+  headingId,
+  aside,
+  children,
+}: {
+  id?: string;
+  title: string;
+  tone?: "stone" | "dark";
+  headingId: string;
+  aside?: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <ul className="fact-list treatment-list">
-      <li><a href={routes[language].manualMedicine}><strong>{text.manualMedicine}</strong></a></li>
-      <li><a href={routes[language].infiltrations}><strong>{text.infiltrations}</strong></a></li>
-    </ul>
-  );
-}
-
-function Location({ language, variant = "dark" }: Pick<PageProps, "language"> & { variant?: "dark" | "light" }) {
-  const de = language === "de";
-  const text = labels[language];
-  return (
-    <section className={`location-block location-block--${variant}`} aria-labelledby="location-title">
-      <h2 id="location-title">{address.city[language]}</h2>
-      <p>
-        {address.street}
-        <br />
-        {cityLine(language)}
-      </p>
-      <p>{text.hours}</p>
-      <p>{language === "de" ? "Barrierefreier Zugang" : "Accesso senza barriere"}</p>
-      <a className="button" href={practice.mapUrl} target="_blank" rel="noreferrer">
-        {text.map}
-      </a>
-    </section>
-  );
-}
-
-function CallPanel({ language }: Pick<PageProps, "language">) {
-  const de = language === "de";
-  return (
-    <section className="call-panel-section" aria-label={de ? "Termin vereinbaren" : "Fissare un appuntamento"}>
-      <div className="contact-panel">
-        <div>
-          <h2>{de ? "Sekretariat" : "Segreteria"}</h2>
-          <p>
-            {de
-              ? "Für Termine und organisatorische Fragen wenden Sie sich bitte telefonisch an das Sekretariat."
-              : "Per appuntamenti e questioni organizzative, contattate telefonicamente la segreteria."}
-          </p>
+    <section id={id} className={`band${tone ? ` band--${tone}` : ""}`} aria-labelledby={headingId}>
+      <div className="wrap grid">
+        <div className="sec-head">
+          <h2 id={headingId}>{title}</h2>
+          {aside}
         </div>
-        <a className="phone-link" href={phone.href}>{phone.display}</a>
+        <div className="sec-body">{children}</div>
       </div>
     </section>
   );
 }
 
-function Home({ language }: Pick<PageProps, "language">) {
-  const de = language === "de";
+function Regions({ language }: LangProps) {
+  const c = copy[language];
+  return (
+    <Band title={c.regionsTitle} headingId="regions-title">
+      <p className="lead">{c.regionsLead}</p>
+      <ul className="region-list">
+        {c.regions.map((region) => (
+          <li key={region}>{region}</li>
+        ))}
+      </ul>
+      <p className="regions-more">{c.regionsMore}</p>
+    </Band>
+  );
+}
+
+/** Address, how to get there, hours and the map link. Used on the home and contact pages. */
+function AccessDetails({ language, more = false, hours = true }: LangProps & { more?: boolean; hours?: boolean }) {
   const text = labels[language];
   return (
     <>
-      <section className="home-hero">
-        <div>
-          {/* Decorative: low priority, so React does not preload it next to the portrait (the LCP image). */}
-          <img className="home-orthopedic-logo" src="/orthopedic-logo.png" alt="" width={283} height={260} fetchPriority="low" />
-          <h1>{practice.name}</h1>
-          <p className="home-hero-role">{de ? "Facharzt für Orthopädie · Meran" : "Specialista in ortopedia · Merano"}</p>
-          <p className="intro-copy">
-            {de
-              ? "Konservative Behandlung ist die Alternative zur operativen Behandlung."
-              : "Il trattamento conservativo è l’alternativa al trattamento chirurgico."}
-          </p>
-          <div className="home-call">
+      <p className="access-address">
+        {address.street[language]}
+        <br />
+        {cityLine(language)}
+      </p>
+      <ul className="access-facts">
+        {accessFacts(language).map((fact) => (
+          <li key={fact}>{fact}</li>
+        ))}
+      </ul>
+      {hours && <p className="access-hours">{text.hours}</p>}
+      <div className="button-row">
+        <a className="button button-on-dark" href={practice.mapUrl} target="_blank" rel="noreferrer">
+          {text.map}
+        </a>
+        {more && (
+          <a className="text-link text-link--on-dark" href={anchorHref(language, "contact", "access")}>
+            {language === "de" ? "Kontakt und Anfahrt" : "Contatti e come arrivare"}
+          </a>
+        )}
+      </div>
+    </>
+  );
+}
+
+function CallPanel({ language }: LangProps) {
+  const de = language === "de";
+  return (
+    <Band title={de ? "Termin" : "Appuntamento"} headingId="call-title">
+      <p className="lead">{copy[language].appointment}</p>
+      <a className="phone-link" href={phone.href}>{phone.display}</a>
+    </Band>
+  );
+}
+
+// Answers from Dr. Bertol of 24.12.2026 worked in (outputs/etappe-3/1-gespraech-dr-bertol.md).
+// Open answers go in as <Todo> (components/Todo.tsx); production builds fail on them.
+function Home({ language }: LangProps) {
+  const de = language === "de";
+  const text = labels[language];
+  const c = copy[language];
+  const methods = [
+    { anchor: "manualMedicine" as const, name: text.manualMedicine, body: c.manualMedicine },
+    { anchor: "infiltrations" as const, name: text.infiltrations, body: c.infiltrations },
+  ];
+
+  return (
+    <>
+      <section className="hero">
+        <div className="wrap grid">
+          <div className="hero-text">
+            <p className="eyebrow">
+              <strong>{practice.name}</strong> · {de ? "Facharzt für Orthopädie · Meran" : "Specialista in ortopedia · Merano"}
+            </p>
+            {/* Kernsatz, approved 24.12.2026 (F20). */}
+            <h1>
+              {de
+                ? "Orthopädische Visite und konservative Behandlung von Wirbelsäule und Gelenken."
+                : "Visita ortopedica e trattamento conservativo della colonna vertebrale e delle articolazioni."}
+            </h1>
+            <p className="lead hero-lead">{c.lead}</p>
             {/* One call target: label and number together, so the number stays readable for landline callers. */}
             <a className="button button-accent home-call-button" href={phone.href}>
               <span className="home-call-label">{text.call}</span>
               <span className="home-call-number">{phone.display}</span>
             </a>
+            <p className="hero-note">
+              {de ? "Tagsüber erreichbar, auch am Wochenende." : "Raggiungibile durante il giorno, anche nel fine settimana."}
+            </p>
           </div>
-          <p className="home-appointment">{text.appointment}</p>
-          <p className="home-services-link">
-            <a href={routes[language].services}>{text.services}</a>
+          <div className="hero-portrait">
+            <Portrait language={language} priority />
+          </div>
+        </div>
+      </section>
+
+      {/* Experience as one set sentence: dates and houses from the CV, no claims. */}
+      <section className="band" aria-label={de ? "Erfahrung" : "Esperienza"}>
+        <div className="wrap grid">
+          <p className="set-sentence experience-sentence">
+            {de
+              ? "Facharzt für Orthopädie seit 2002. Von 2002 bis 2006 Oberarzt der Orthopädie am Krankenhaus Meran, seit 2006 in eigener Praxis für konservative Orthopädie."
+              : "Specialista in ortopedia dal 2002. Dal 2002 al 2006 medico dirigente di ortopedia all’ospedale di Merano, dal 2006 nel proprio studio di ortopedia conservativa."}
+          </p>
+          <p className="set-sentence-link">
+            <a className="text-link" href={routes[language].about}>{de ? "Werdegang" : "Percorso professionale"}</a>
           </p>
         </div>
-        <Portrait language={language} />
-      </section>
-      <section className="home-experience" aria-label={de ? "Erfahrung" : "Esperienza"}>
-        <ul className="experience-strip">
-          <li>{de ? "Facharzt für Orthopädie seit 2002" : "Specialista in ortopedia dal 2002"}</li>
-          <li>{de ? "2002–2006 Oberarzt der Orthopädie, Krankenhaus Meran" : "2002–2006 medico dirigente di ortopedia, ospedale di Merano"}</li>
-          <li>{de ? "Eigene Praxis für konservative Orthopädie seit 2006" : "Studio di ortopedia conservativa dal 2006"}</li>
-        </ul>
       </section>
 
-      <section className="quiet-band">
-        <div className="section two-column">
+      <Regions language={language} />
+
+      <Band title={de ? "Ihr erster Termin" : "La prima visita"} tone="stone" headingId="visit-title">
+        {/* Überweisung (F3), Bitte mitbringen (F4) and Sprachen (F6) come back here as
+            rows once Dr. Bertol has answered (left out for go-live, 24.12.2026). */}
+        <dl className="visit-list">
           <div>
-            <h2>{text.methods}</h2>
+            <dt>{de ? "Termin" : "Appuntamento"}</dt>
+            <dd>
+              {de ? "Telefonisch über das Sekretariat, " : "Telefonicamente tramite la segreteria, "}
+              <a href={phone.href}>{phone.display}</a>
+              {de ? ". Tagsüber erreichbar, auch am Wochenende." : ". Raggiungibile durante il giorno, anche nel fine settimana."}
+            </dd>
           </div>
-          <TreatmentList language={language} />
-        </div>
-      </section>
+          <div>
+            <dt>{de ? "Rechnung" : "Fattura"}</dt>
+            <dd>
+              {de
+                ? "Für jede Zahlung erhalten Sie eine Rechnung, direkt in der Praxis oder per Post nach Hause."
+                : "Per ogni pagamento riceve una fattura, direttamente in studio o per posta a casa."}
+            </dd>
+          </div>
+        </dl>
+      </Band>
 
-      <section className="section two-column">
-        <WaitingRoomPhoto language={language} lazy />
-        <Location language={language} />
+      <Band title={c.methodsTitle} headingId="methods-title">
+        <ul className="method-list">
+          {methods.map((method) => (
+            <li key={method.anchor}>
+              <h3>
+                <a href={anchorHref(language, "services", method.anchor)}>{method.name}</a>
+              </h3>
+              <p>{method.body}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="band-more">
+          <a className="text-link" href={routes[language].services}>{de ? "Alle Leistungen" : "Tutte le prestazioni"}</a>
+        </p>
+      </Band>
+
+      <section className="band band--dark" aria-labelledby="access-title">
+        <div className="wrap grid">
+          <div className="access-photo">
+            <WaitingRoomPhoto language={language} lazy />
+          </div>
+          <div className="access-text">
+            <h2 id="access-title">{c.accessTitle}</h2>
+            <AccessDetails language={language} more />
+          </div>
+        </div>
       </section>
     </>
   );
 }
 
-function Services({ language }: Pick<PageProps, "language">) {
+function PageIntro({ title, lead, eyebrow }: { title: string; lead?: string; eyebrow?: string }) {
+  return (
+    <section className="page-intro">
+      <div className="wrap grid">
+        <div className="page-intro-text">
+          {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+          <h1>{title}</h1>
+          {lead && <p className="lead">{lead}</p>}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Services({ language }: LangProps) {
   const de = language === "de";
   const text = labels[language];
-  const rows = de
+  const c = copy[language];
+  const complaints = de
     ? ["Abnutzung von Gelenken", "Nerveneinklemmungen durch Bandscheiben", "Blockaden an der Wirbelsäule"]
     : ["Usura delle articolazioni", "Compressioni nervose causate dai dischi intervertebrali", "Blocchi della colonna vertebrale"];
+  const methods = [
+    { anchor: "manualMedicine" as const, name: text.manualMedicine, body: c.manualMedicine },
+    { anchor: "infiltrations" as const, name: text.infiltrations, body: c.infiltrations },
+  ];
   return (
     <>
-      <section className="page-intro">
-        <h1>{de ? "Konservative Behandlung" : "Trattamento conservativo"}</h1>
-        <p className="page-subtitle">{de ? "Prävention gegen / Behandlung von:" : "Prevenzione contro / trattamento di:"}</p>
-      </section>
-      <section className="page-grid single-column">
-        <div className="service-list">
-          {rows.map((name) => (
-            <div className="service-row" key={name}>
-              <strong>{name}</strong>
-            </div>
+      <PageIntro title={de ? "Konservative Behandlung" : "Trattamento conservativo"} lead={c.lead} />
+      <Regions language={language} />
+      <Band title={de ? "Prävention und Behandlung" : "Prevenzione e trattamento"} tone="stone" headingId="complaints-title">
+        <ul className="complaint-list">
+          {complaints.map((name) => (
+            <li key={name}>{name}</li>
+          ))}
+        </ul>
+      </Band>
+      <Band title={c.methodsTitle} headingId="methods-title">
+        <div className="method-list">
+          {methods.map((method) => (
+            <article key={method.anchor} id={anchors[language][method.anchor]} className="method" aria-labelledby={`${method.anchor}-title`}>
+              <h3 id={`${method.anchor}-title`}>{method.name}</h3>
+              <p>{method.body}</p>
+            </article>
           ))}
         </div>
-      </section>
-      <section className="page-grid single-column treatment-group">
-        <div>
-          <h2>{text.methods}</h2>
-          <TreatmentList language={language} />
-        </div>
-      </section>
+      </Band>
       <CallPanel language={language} />
     </>
   );
 }
 
-function Treatment({ language, page }: PageProps) {
+// "Split stage": on wide screens the portrait stays in view (position: sticky,
+// layout only) while the CV runs past in three chapters.
+function About({ language }: LangProps) {
   const de = language === "de";
-  const text = labels[language];
-  const isManualMedicine = page === "manualMedicine";
-  const explanation = isManualMedicine
-    ? de
-      ? "Der Tastbefund führt zu einer Diagnose. Die therapeutische Mobilisation oder Manipulation kann der Diagnose folgen."
-      : "Il reperto palpatorio porta a una diagnosi. La mobilizzazione o la manipolazione terapeutica può seguire la diagnosi."
-    : de
-      ? "Gezieltes Einbringen von Medikamenten am Bewegungsapparat."
-      : "Somministrazione mirata di farmaci a livello dell’apparato locomotore.";
-  return (
-    <>
-      <section className="page-intro">
-        <p className="page-back">
-          <a href={routes[language].services}>← {text.services}</a>
-        </p>
-        <h1>{isManualMedicine ? text.manualMedicine : text.infiltrations}</h1>
-        <p className="intro-copy">{explanation}</p>
-      </section>
-      <CallPanel language={language} />
-    </>
-  );
-}
-
-function Practice({ language }: Pick<PageProps, "language">) {
-  const de = language === "de";
-  return (
-    <>
-      <section className="page-intro practice-intro">
-        <div>
-          <h1>{de ? "Direkt vor Ort." : "Direttamente sul posto."}</h1>
-          <p className="intro-copy">
-            {de
-              ? "Die Praxis befindet sich in Meran. Termine werden über das Sekretariat vereinbart."
-              : "Lo studio si trova a Merano. Gli appuntamenti vengono concordati tramite la segreteria."}
-          </p>
-        </div>
-        <WaitingRoomPhoto language={language} />
-      </section>
-      <section className="page-grid single-column">
-        <Location language={language} />
-      </section>
-      <CallPanel language={language} />
-    </>
-  );
-}
-
-function About({ language }: Pick<PageProps, "language">) {
-  const de = language === "de";
-  const items = de
+  const chapters: { title: string; items: [string, string][] }[] = de
     ? [
-        ["1980", "Matura am Humanistischen Gymnasium Bozen."],
-        ["1991", "Promotion an der Leopold-Franzens-Universität Innsbruck."],
-        ["1992", "Zivildienst beim Roten Kreuz Bad Ischl (Oberösterreich)."],
-        ["1992–1996", "Allgemeinmedizin: Turnusarzt am Landeskrankenhaus Schärding am Inn (Oberösterreich)."],
-        ["1996–1997", "Mitarbeit am Orthopädischen Landeskrankenhaus Stolzalpe bei Prof. R. Graf (Steiermark)."],
-        ["1997–1999", "Assistenzarzt für Orthopädie und Unfallchirurgie am Krankenhaus Meran bei Chefarzt Dr. H. Waldner (Südtirol)."],
-        ["1999–2002", "Assistenzarzt Orthopädie I° an der Hessingklinik Augsburg bei Prof. Dr. Dr. Klaus Asmus Matzen (Bayern)."],
-        ["2002", "Abschluss Facharzt für Orthopädie, Ärztekammer Wien."],
-        ["2002–2006", "Oberarzt, Abteilung Orthopädie am Krankenhaus Meran; Schwerpunkt Wirbelsäulenchirurgie."],
-        ["2006", "Niederlassung in einer Praxis für konservative Orthopädie in Plaus (Südtirol)."],
-        ["2010", "Niederlassung in einer Praxis für konservative Orthopädie in Neumarkt (Südtirol)."],
-        ["2017", "Hauptsitz in einer Praxis für konservative Orthopädie in Meran (Südtirol)."],
+        {
+          title: "Ausbildung",
+          items: [
+            ["1980", "Matura am Humanistischen Gymnasium Bozen."],
+            ["1991", "Promotion an der Leopold-Franzens-Universität Innsbruck."],
+            ["1992", "Zivildienst beim Roten Kreuz Bad Ischl (Oberösterreich)."],
+            ["1992–1996", "Allgemeinmedizin: Turnusarzt am Landeskrankenhaus Schärding am Inn (Oberösterreich)."],
+          ],
+        },
+        {
+          title: "Klinik",
+          items: [
+            ["1996–1997", "Mitarbeit am Orthopädischen Landeskrankenhaus Stolzalpe bei Prof. R. Graf (Steiermark)."],
+            ["1997–1999", "Assistenzarzt für Orthopädie und Unfallchirurgie am Krankenhaus Meran bei Chefarzt Dr. H. Waldner (Südtirol)."],
+            ["1999–2002", "Assistenzarzt Orthopädie I° an der Hessingklinik Augsburg bei Prof. Dr. Dr. Klaus Asmus Matzen (Bayern)."],
+            ["2002", "Abschluss Facharzt für Orthopädie, Ärztekammer Wien."],
+            ["2002–2006", "Oberarzt, Abteilung Orthopädie am Krankenhaus Meran; Schwerpunkt Wirbelsäulenchirurgie."],
+          ],
+        },
+        {
+          title: "Eigene Praxis",
+          items: [
+            ["2006", "Niederlassung in einer Praxis für konservative Orthopädie in Plaus (Südtirol)."],
+            ["2010", "Niederlassung in einer Praxis für konservative Orthopädie in Neumarkt (Südtirol)."],
+            ["2017", "Hauptsitz in einer Praxis für konservative Orthopädie in Meran (Südtirol)."],
+          ],
+        },
       ]
     : [
-        ["1980", "Maturità al Liceo classico di Bolzano."],
-        ["1991", "Laurea presso l’Università Leopold Franzens di Innsbruck."],
-        ["1992", "Servizio civile presso la Croce Rossa di Bad Ischl (Alta Austria)."],
-        ["1992–1996", "Medicina generale: medico tirocinante presso l’ospedale provinciale di Schärding am Inn (Alta Austria)."],
-        ["1996–1997", "Collaborazione presso l’ospedale ortopedico provinciale Stolzalpe con il Prof. R. Graf (Stiria)."],
-        ["1997–1999", "Medico assistente di ortopedia e traumatologia presso l’ospedale di Merano con il primario Dr. H. Waldner (Alto Adige)."],
-        ["1999–2002", "Medico assistente di ortopedia I° presso la Hessingklinik di Augusta con il Prof. Dr. Dr. Klaus Asmus Matzen (Baviera)."],
-        ["2002", "Specializzazione in ortopedia, Ordine dei medici di Vienna."],
-        ["2002–2006", "Medico dirigente presso il reparto di ortopedia dell’ospedale di Merano; focus sulla chirurgia della colonna vertebrale."],
-        ["2006", "Apertura di uno studio di ortopedia conservativa a Plaus (Alto Adige)."],
-        ["2010", "Apertura di uno studio di ortopedia conservativa a Egna (Alto Adige)."],
-        ["2017", "Sede principale dello studio di ortopedia conservativa a Merano (Alto Adige)."],
+        {
+          title: "Formazione",
+          items: [
+            ["1980", "Maturità al Liceo classico di Bolzano."],
+            ["1991", "Laurea presso l’Università Leopold Franzens di Innsbruck."],
+            ["1992", "Servizio civile presso la Croce Rossa di Bad Ischl (Alta Austria)."],
+            ["1992–1996", "Medicina generale: medico tirocinante presso l’ospedale provinciale di Schärding am Inn (Alta Austria)."],
+          ],
+        },
+        {
+          title: "Ospedale",
+          items: [
+            ["1996–1997", "Collaborazione presso l’ospedale ortopedico provinciale Stolzalpe con il Prof. R. Graf (Stiria)."],
+            ["1997–1999", "Medico assistente di ortopedia e traumatologia presso l’ospedale di Merano con il primario Dr. H. Waldner (Alto Adige)."],
+            ["1999–2002", "Medico assistente di ortopedia I° presso la Hessingklinik di Augusta con il Prof. Dr. Dr. Klaus Asmus Matzen (Baviera)."],
+            ["2002", "Specializzazione in ortopedia, Ordine dei medici di Vienna."],
+            ["2002–2006", "Medico dirigente presso il reparto di ortopedia dell’ospedale di Merano; focus sulla chirurgia della colonna vertebrale."],
+          ],
+        },
+        {
+          title: "Studio proprio",
+          items: [
+            ["2006", "Apertura di uno studio di ortopedia conservativa a Plaus (Alto Adige)."],
+            ["2010", "Apertura di uno studio di ortopedia conservativa a Egna (Alto Adige)."],
+            ["2017", "Sede principale dello studio di ortopedia conservativa a Merano (Alto Adige)."],
+          ],
+        },
       ];
   return (
     <>
-      <section className="page-intro about-intro">
-        <div>
-          <h1>{practice.name}</h1>
-          <p className="home-hero-role">{de ? "Facharzt für Orthopädie · Meran" : "Specialista in ortopedia · Merano"}</p>
-          <p className="intro-copy">
-            {de
-              ? "Facharzt für Orthopädie seit 2002. Zuvor Oberarzt der Orthopädie am Krankenhaus Meran (2002–2006), eigene Praxis seit 2006."
-              : "Specialista in ortopedia dal 2002. In precedenza medico dirigente di ortopedia all’ospedale di Merano (2002–2006), studio proprio dal 2006."}
-          </p>
+      <section className="about">
+        <div className="wrap grid">
+          <div className="about-stage">
+            <Portrait language={language} priority />
+          </div>
+          <div className="about-body">
+            <p className="eyebrow">{de ? "Facharzt für Orthopädie · Meran" : "Specialista in ortopedia · Merano"}</p>
+            <h1>{practice.name}</h1>
+            <p className="set-sentence about-sentence">
+              {de
+                ? "Facharzt für Orthopädie seit 2002. Zuvor Oberarzt der Orthopädie am Krankenhaus Meran (2002–2006), eigene Praxis seit 2006."
+                : "Specialista in ortopedia dal 2002. In precedenza medico dirigente di ortopedia all’ospedale di Merano (2002–2006), studio proprio dal 2006."}
+            </p>
+            {chapters.map((chapter, index) => (
+              <section className="cv-chapter" key={chapter.title} aria-labelledby={`cv-${index}`}>
+                <h2 id={`cv-${index}`}>{chapter.title}</h2>
+                <ol className="cv-list">
+                  {chapter.items.map(([year, item]) => (
+                    <li key={year + item}>
+                      {/* A single year is a valid <time>; a range like "1992–1996" is not, so it stays text. */}
+                      {/^\d{4}$/.test(year) ? (
+                        <time className="cv-year" dateTime={year}>{year}</time>
+                      ) : (
+                        <span className="cv-year">{year}</span>
+                      )}
+                      <p>{item}</p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))}
+          </div>
         </div>
-        <Portrait language={language} />
-      </section>
-      <section className="page-grid single-column">
-        <ol className="timeline">
-          {items.map(([year, item]) => (
-            <li key={year}>
-              {/* A single year is a valid <time>; a range like "1992–1996" is not, so it stays text. */}
-              {/^\d{4}$/.test(year) ? (
-                <time className="timeline-year" dateTime={year}>{year}</time>
-              ) : (
-                <span className="timeline-year">{year}</span>
-              )}
-              <span>{item}</span>
-            </li>
-          ))}
-        </ol>
       </section>
       <CallPanel language={language} />
     </>
   );
 }
 
-function Contact({ language }: Pick<PageProps, "language">) {
+function Contact({ language }: LangProps) {
   const de = language === "de";
+  const c = copy[language];
   return (
     <>
-      <section className="page-intro contact-intro">
-        <h1>{de ? "Termin nach Vereinbarung." : "Appuntamento su prenotazione."}</h1>
-        <p className="intro-copy">
-          {de
-            ? "Für Termine und organisatorische Fragen wenden Sie sich bitte telefonisch an das Sekretariat."
-            : "Per appuntamenti e questioni organizzative, contattate telefonicamente la segreteria."}
+      <PageIntro
+        title={de ? "Kontakt und Anfahrt" : "Contatti e come arrivare"}
+        lead={de ? "Termine nach Vereinbarung, telefonisch über das Sekretariat." : "Visite su appuntamento, telefonicamente tramite la segreteria."}
+      />
+      <Band title={de ? "Sekretariat" : "Segreteria"} headingId="phone-title">
+        <a className="phone-link phone-link--large" href={phone.href}>{phone.display}</a>
+        {/* For guests dialling from a foreign phone: the national number alone fails there. */}
+        <p className="phone-international">
+          {de ? "Aus dem Ausland: " : "Dall’estero: "}
+          {phone.international}
         </p>
-      </section>
-      <section className="page-grid contact-grid">
-        <div>
-          <div className="contact-panel">
-            <div>
-              <h2>{de ? "Sekretariat" : "Segreteria"}</h2>
-            </div>
-            <div>
-              <a className="phone-link" href={phone.href}>{phone.display}</a>
-              {/* For guests dialling from a foreign phone: the national number alone fails there. */}
-              <p className="phone-international">
-                {de ? "Aus dem Ausland: " : "Dall’estero: "}
-                {phone.international}
-              </p>
-            </div>
+        <p>{de ? "Tagsüber erreichbar, auch am Wochenende." : "Raggiungibile durante il giorno, anche nel fine settimana."}</p>
+      </Band>
+      <section id={anchors[language].access} className="band band--dark" aria-labelledby="access-title">
+        <div className="wrap grid">
+          <div className="access-text access-text--first">
+            <h2 id="access-title">{c.accessTitle}</h2>
+            <AccessDetails language={language} hours={false} />
           </div>
-        </div>
-      </section>
-      <section className="contact-practice quiet-band" aria-label={de ? "Praxis" : "Studio"}>
-        <div className="section practice-contact-content">
-          <div>
-            <p className="intro-copy">
-              {de
-                ? "Die Praxis befindet sich in Meran. Termine werden über das Sekretariat vereinbart."
-                : "Lo studio si trova a Merano. Gli appuntamenti vengono concordati tramite la segreteria."}
-            </p>
-          </div>
-          {/* Not lazy: on phones this photo is the largest element of the first screen. */}
-          <WaitingRoomPhoto language={language} />
-        </div>
-      </section>
-      <section className="contact-location-section" aria-label={de ? "Standort" : "Sede"}>
-        <div className="page-grid contact-grid">
-          <div>
-            <Location language={language} variant="light" />
+          <div className="access-photo access-photo--last">
+            <WaitingRoomPhoto language={language} lazy />
           </div>
         </div>
       </section>
@@ -507,47 +632,41 @@ function Legal({ language, page }: PageProps) {
   const isPrivacy = page === "privacy";
   const text = labels[language];
 
-  if (isPrivacy) {
-    return (
-      <>
-        <section className="page-intro legal-intro">
-          <h1>{de ? "Datenschutz." : "Informativa sulla privacy."}</h1>
-        </section>
-        <section className="legal-content">
-          <div className="legal-row">
-            <h2>{de ? "Verantwortlicher" : "Titolare del trattamento"}</h2>
-            <p>Dr. Erich Bertol<br />{address.street}<br />{cityLine(language)}<br />Tel. {phone.display}</p>
-          </div>
-          <div className="legal-row">
-            <h2>{de ? "Daten auf dieser Website" : "Dati su questo sito"}</h2>
-            <p>
-              {de
-                ? "Die Website enthält kein Kontaktformular, keine E-Mail-Adresse, keine Online-Terminbuchung und keine eingebettete Karte. Der Kartenbutton öffnet Google Maps erst nach einem Klick."
-                : "Il sito non contiene moduli di contatto, indirizzi e-mail, prenotazioni online o mappe incorporate. Il pulsante della mappa apre Google Maps solo dopo un clic."}
-            </p>
-          </div>
-        </section>
-      </>
-    );
-  }
+  const rows: [string, ReactNode][] = isPrivacy
+    ? [
+        [
+          de ? "Verantwortlicher" : "Titolare del trattamento",
+          <>Dr. Erich Bertol<br />{address.street[language]}<br />{cityLine(language)}<br />Tel. {phone.display}</>,
+        ],
+        [
+          de ? "Daten auf dieser Website" : "Dati su questo sito",
+          de
+            ? "Die Website enthält kein Kontaktformular, keine E-Mail-Adresse, keine Online-Terminbuchung und keine eingebettete Karte. Der Kartenbutton öffnet Google Maps erst nach einem Klick."
+            : "Il sito non contiene moduli di contatto, indirizzi e-mail, prenotazioni online o mappe incorporate. Il pulsante della mappa apre Google Maps solo dopo un clic.",
+        ],
+      ]
+    : [
+        [
+          de ? "Verantwortlich für die Inhalte" : "Responsabile dei contenuti",
+          <>Dr. Erich Bertol<br />{text.specialty}<br />{address.street[language]}<br />{cityLine(language)}<br />Tel. {phone.display}</>,
+        ],
+        [de ? "Berufsbezeichnung" : "Titolo professionale", text.specialty],
+        [de ? "MwSt.-Nummer" : "Partita IVA", practice.vatNumber],
+      ];
 
   return (
     <>
-      <section className="page-intro legal-intro">
-        <h1>{de ? "Angaben zur Praxis." : "Dati dello studio."}</h1>
-      </section>
+      <PageIntro
+        title={isPrivacy ? (de ? "Datenschutz" : "Informativa sulla privacy") : de ? "Angaben zur Praxis" : "Dati dello studio"}
+      />
       <section className="legal-content">
-        <div className="legal-row">
-          <h2>{de ? "Verantwortlich für die Inhalte" : "Responsabile dei contenuti"}</h2>
-          <p>Dr. Erich Bertol<br />{text.specialty}<br />{address.street}<br />{cityLine(language)}<br />Tel. {phone.display}</p>
-        </div>
-        <div className="legal-row">
-          <h2>{de ? "Berufsbezeichnung" : "Titolo professionale"}</h2>
-          <p>{text.specialty}</p>
-        </div>
-        <div className="legal-row">
-          <h2>{de ? "MwSt.-Nummer" : "Partita IVA"}</h2>
-          <p>{practice.vatNumber}</p>
+        <div className="wrap grid">
+          {rows.map(([title, body]) => (
+            <div className="legal-row" key={title}>
+              <h2>{title}</h2>
+              <p>{body}</p>
+            </div>
+          ))}
         </div>
       </section>
     </>
@@ -558,9 +677,6 @@ export default function SitePage({ language, page }: PageProps) {
   let content;
   switch (page) {
     case "services": content = <Services language={language} />; break;
-    case "manualMedicine":
-    case "infiltrations": content = <Treatment language={language} page={page} />; break;
-    case "practice": content = <Practice language={language} />; break;
     case "about": content = <About language={language} />; break;
     case "contact": content = <Contact language={language} />; break;
     case "imprint":

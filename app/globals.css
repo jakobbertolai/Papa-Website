@@ -1,30 +1,36 @@
+/* Etappe 4, "Der Befund" (audit 2026-12-24, section 4). Contrast values are
+   measured against --paper unless noted. */
 :root {
   /* Colour */
-  --ink: #172f40;
-  --ink-soft: #405766;
-  --accent: #16834a;
-  --paper: #ffffff;
-  --quiet: #f3f5f3;
-  --line: #d5dcda;
-  --on-dark: #ffffff;
-  --on-dark-soft: #e2e9e8;
+  --ink: #172f40;          /* 12.7:1 */
+  --ink-soft: #4a5a63;     /* meta only, 6.6:1 (5.9:1 on --quiet) */
+  --accent: #1f5c46;       /* "Tannengrün": call action and links only, 7.2:1 */
+  --paper: #f6f5f1;
+  --quiet: #e6e9e5;        /* "Stein": the second surface, ink on it 11.3:1 */
+  --line: #cfd6d1;         /* menu rows and the header edge only */
+  --on-dark: #ffffff;      /* on --ink 13.8:1 */
+  --on-dark-soft: #d9e2e3; /* on --ink 10.5:1 */
   --shadow: rgba(23, 47, 64, .08);
   --scrim: rgb(23 47 64 / .18);
 
   /* Motion: one curve for things that arrive, quick exits. */
   --ease-out: cubic-bezier(.23, 1, .32, 1);
 
-  /* Type: two families, five sizes. --font-text / --font-heading come from next/font
-     (components/fonts.ts); the fallbacks apply if they fail to load. "digitFont" covers
-     only 0–9 (serif digits instead of Atkinson's slashed zero); it is named directly,
-     see the comment on digitFont in fonts.ts. */
+  /* Type. --font-text, --font-heading, --font-display and --font-italic come from
+     next/font (components/fonts.ts); the fallbacks apply if they fail to load.
+     "digitFont" covers only 0–9 (serif digits instead of Atkinson's slashed zero);
+     it is named directly, see the comment on digitFont in fonts.ts. */
   --font-sans: "digitFont", var(--font-text, Arial, Helvetica, sans-serif);
-  --font-serif: var(--font-heading, Georgia, "Times New Roman", serif);
-  --step-sm: .875rem;                          /* meta, navigation, footer */
-  --step-base: 1rem;                           /* running text, buttons */
-  --step-lg: 1.1875rem;                        /* lead text, list entries, small headings */
-  --step-xl: clamp(1.625rem, 2.6vw, 2.125rem); /* h2, phone numbers */
-  --step-display: clamp(2.35rem, 4.8vw, 4.35rem); /* h1 */
+  --font-serif: var(--font-heading, Georgia, "Times New Roman", serif);   /* h3, lists */
+  --font-title: var(--font-display, Georgia, "Times New Roman", serif);   /* h1, h2, years */
+  --font-slant: var(--font-italic, Georgia, "Times New Roman", serif);    /* set sentences */
+
+  /* Five sizes. Everything patients need (address, phone, hours) is at least --step-base. */
+  --step-sm: 1rem;                                       /* navigation, captions, meta */
+  --step-base: 1.125rem;                                 /* running text, buttons (18 px) */
+  --step-lg: clamp(1.3125rem, 1.1rem + .8vw, 1.75rem);   /* lead, set sentences, list entries */
+  --step-xl: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);        /* h2, region names */
+  --step-display: clamp(2.6rem, 1.6rem + 4.2vw, 5.25rem); /* h1, footer name */
 
   /* Space */
   --space-1: .25rem;
@@ -35,11 +41,19 @@
   --space-6: 2rem;
   --space-7: 3rem;
   --space-8: 5rem;
+  --space-9: clamp(6rem, 3rem + 7vw, 10rem);  /* between sections: 96 px phone, 160 px desktop */
 
-  --page: min(1120px, calc(100% - 2.5rem));
+  /* Grid: 12 columns, one outer margin for every page. */
+  --margin: clamp(20px, 5vw, 80px);
+  --gap: clamp(1rem, .5rem + 1.5vw, 2rem);
+  --page-max: 1280px;
+  --page: min(var(--page-max), 100% - 2 * var(--margin));
+  --header-h: 4.8rem;
 }
 
 * { box-sizing: border-box; }
+
+html { scroll-padding-top: calc(var(--header-h) + var(--space-4)); }
 
 body {
   margin: 0;
@@ -47,10 +61,11 @@ body {
   background: var(--paper);
   font-family: var(--font-sans);
   font-size: var(--step-base);
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
 a { color: inherit; }
+img { max-width: 100%; }
 
 /* The browser's grey tap flash is off; every tappable element has its own :active
    state instead (search for ":active"). manipulation drops the double-tap delay. */
@@ -74,8 +89,34 @@ button:focus-visible {
 
 /* Reduced motion: see the block at the end of this file (it must come last to win). */
 
-h1, h2, h3 { text-wrap: balance; }
-p, li { text-wrap: pretty; }
+/* ── Type ─────────────────────────────────────────────────────────────── */
+
+h1, h2, h3 { margin: 0; color: inherit; text-wrap: balance; }
+h1, h2 { font-family: var(--font-title); font-weight: 340; hyphens: auto; overflow-wrap: break-word; }
+h1 { font-size: var(--step-display); line-height: .98; letter-spacing: -.025em; }
+h2 { font-size: var(--step-xl); line-height: 1.04; letter-spacing: -.02em; }
+h3 { font-family: var(--font-serif); font-size: var(--step-lg); font-weight: 400; line-height: 1.2; letter-spacing: -.01em; }
+p, li, dd { text-wrap: pretty; }
+
+.eyebrow { margin: 0 0 var(--space-5); color: var(--ink-soft); font-size: var(--step-sm); }
+.eyebrow strong { color: var(--ink); }
+.lead { max-width: 34em; margin: var(--space-5) 0 0; font-size: var(--step-lg); line-height: 1.4; }
+.set-sentence { margin: 0; font-family: var(--font-slant); font-style: italic; font-size: var(--step-lg); line-height: 1.35; }
+
+.text-link {
+  display: inline-flex; align-items: center; min-height: 2.75rem;
+  color: var(--accent); font-weight: 700; text-decoration: none;
+  transition: color 150ms ease;
+}
+.text-link::after { content: "→"; margin-left: var(--space-2); font-family: Arial, sans-serif; }
+.text-link--on-dark { color: var(--on-dark); }
+@media (hover: hover) and (pointer: fine) {
+  .text-link:hover { text-decoration: underline; text-underline-offset: .2em; }
+}
+.text-link:active { color: var(--ink); transition-duration: 0ms; }
+.text-link--on-dark:active { color: var(--on-dark-soft); }
+
+/* ── Skip link and header ─────────────────────────────────────────────── */
 
 .skip-link {
   position: absolute;
@@ -86,7 +127,6 @@ p, li { text-wrap: pretty; }
   color: var(--on-dark);
   background: var(--ink);
 }
-
 .skip-link:focus { top: 1rem; }
 
 .site-header {
@@ -99,7 +139,7 @@ p, li { text-wrap: pretty; }
 
 .header-inner {
   width: var(--page);
-  min-height: 4.8rem;
+  min-height: var(--header-h);
   margin: auto;
   display: flex;
   align-items: center;
@@ -109,17 +149,17 @@ p, li { text-wrap: pretty; }
 
 .brand { display: flex; align-items: center; gap: .7rem; text-decoration: none; min-width: 0; }
 .brand img { width: 3rem; height: auto; display: block; }
-.brand-copy { display: grid; line-height: 1.1; }
-.brand-copy strong { font-size: var(--step-base); letter-spacing: .03em; }
-.brand-copy span { color: var(--ink-soft); font-size: var(--step-sm); margin-top: .18rem; }
+.brand-copy { display: grid; line-height: 1.15; }
+.brand-copy strong { font-size: var(--step-base); letter-spacing: .02em; }
+.brand-copy span { color: var(--ink-soft); font-size: var(--step-sm); margin-top: .1rem; }
 
-.desktop-nav { display: flex; align-items: center; gap: 1.25rem; }
+.desktop-nav { display: flex; align-items: center; gap: 1.5rem; }
 .desktop-nav a, .language-link { color: var(--ink-soft); font-size: var(--step-sm); text-decoration: none; transition: color 150ms ease; }
-.desktop-nav a[aria-current="page"] { color: var(--accent); }
+.desktop-nav a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: .45em; }
 @media (hover: hover) and (pointer: fine) {
   .desktop-nav a:hover, .language-link:hover { color: var(--accent); }
 }
-.language-link { border-left: 1px solid var(--line); padding-left: 1rem; font-weight: 700; }
+.language-link { border-left: 1px solid var(--line); padding-left: 1.5rem; font-weight: 700; }
 
 .menu-button {
   display: none;
@@ -154,56 +194,54 @@ p, li { text-wrap: pretty; }
 .mobile-menu .mobile-menu-call { color: var(--accent); font-size: var(--step-lg); }
 .mobile-menu-address { margin: .6rem 0 0; color: var(--ink-soft); font-size: var(--step-sm); }
 
-main { overflow: hidden; }
-.page-intro { width: var(--page); margin: 0 auto; padding: var(--space-8) 0 var(--space-7); }
-.practice-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, .95fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
-.practice-photo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-.contact-intro { width: min(760px, var(--page)); }
-h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-serif); font-weight: 400; }
-h1 { max-width: 20ch; font-size: var(--step-display); line-height: 1.02; letter-spacing: -.04em; }
-h2 { font-size: var(--step-xl); line-height: 1.08; letter-spacing: -.03em; }
-h3 { font-family: var(--font-sans); font-size: var(--step-lg); font-weight: 700; }
-.intro-copy { max-width: 39rem; color: var(--ink-soft); font-size: var(--step-lg); margin: 1.25rem 0 0; }
-.page-subtitle { max-width: 40rem; margin: 1rem 0 0; color: var(--ink-soft); font-size: var(--step-lg); }
-
-.home-hero {
-  width: var(--page);
-  margin: 0 auto;
-  padding: var(--space-8) clamp(1.4rem, 4vw, 3.5rem) var(--space-7);
-  display: grid;
-  grid-template-columns: 1.1fr .9fr;
-  gap: clamp(2rem, 6vw, 6rem);
-  align-items: center;
+/* Header edge, scroll-linked: at the top of the page the header sits flat on the
+   paper; over the first 64 px of scrolling its edge and a soft shadow come in.
+   Without scroll-driven animations (or with reduced motion) the edge just stays. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .site-header {
+      border-bottom-color: transparent;
+      animation: header-lift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 64px;
+    }
+    @keyframes header-lift {
+      to { border-bottom-color: var(--line); box-shadow: 0 6px 16px var(--shadow); }
+    }
+  }
 }
-.home-hero-role { margin: .6rem 0 0; color: var(--accent); font-weight: 700; }
-.home-hero .intro-copy { margin-top: 1.2rem; }
-.home-call { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.8rem; }
-.home-call-button { flex-direction: column; align-items: flex-start; gap: .1rem; padding: .75rem 1.25rem; }
-.home-call-label { font-size: var(--step-base); }
-.home-call-number { font-size: var(--step-xl); line-height: 1.1; white-space: nowrap; }
-.home-appointment { margin: .9rem 0 0; color: var(--ink-soft); font-size: var(--step-base); }
-.home-services-link { margin: .8rem 0 0; }
-.home-services-link a, .page-back a { display: inline-block; padding: .6rem 0; color: var(--accent); font-weight: 700; text-decoration: none; transition: color 150ms ease; }
-@media (hover: hover) and (pointer: fine) {
-  .home-services-link a:hover, .page-back a:hover { color: var(--ink); }
-}
-.home-services-link a:active, .page-back a:active { color: var(--ink); transition-duration: 0ms; }
-.page-back { margin: 0 0 1.2rem; }
-.hero-portrait { aspect-ratio: 4 / 5; overflow: hidden; background: var(--quiet); }
-.hero-photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 80% 50%; }
-.home-orthopedic-logo { display: block; width: clamp(4rem, 7vw, 5.5rem); height: auto; margin-bottom: 1.6rem; }
-.home-experience { width: var(--page); margin: 0 auto; padding: 0 0 var(--space-6); }
-.experience-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); background: var(--line); }
-.experience-strip li { padding: 1.2rem 1.3rem; background: var(--paper); color: var(--ink); font-weight: 700; }
-.about-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, .8fr); gap: clamp(2rem, 6vw, 5rem); align-items: center; }
 
-.button-row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+/* ── Layout ───────────────────────────────────────────────────────────── */
+
+/* clip, not hidden: hidden would make <main> a scroll container and break the
+   sticky portrait on the Dr. Bertol page. */
+main { overflow-x: clip; }
+
+.wrap { width: var(--page); margin-inline: auto; }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+
+.band { padding-block: var(--space-9); }
+.band--stone { background: var(--quiet); }
+.band--dark { color: var(--on-dark); background: var(--ink); }
+.band--dark a:focus-visible { outline-color: var(--on-dark); }
+/* Two paper sections in a row share one gap instead of two. */
+:is(.hero, .page-intro, .band:not(.band--stone, .band--dark)) + .band:not(.band--stone, .band--dark) { padding-top: 0; }
+
+.sec-head { grid-column: 1 / 5; }
+.sec-body { grid-column: 5 / 13; }
+.sec-body > p:not(.lead) { max-width: 38em; }
+.sec-body > :first-child { margin-top: 0; }
+.band-more { margin: var(--space-6) 0 0; }
+
+/* ── Buttons ──────────────────────────────────────────────────────────── */
+
+.button-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.9rem;
-  padding: .7rem 1rem;
+  min-height: 3rem;
+  padding: .7rem 1.1rem;
   border: 1px solid var(--ink);
   color: var(--ink);
   font-weight: 700;
@@ -211,99 +249,174 @@ h3 { font-family: var(--font-sans); font-size: var(--step-lg); font-weight: 700;
   transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 140ms var(--ease-out);
 }
 .button-accent { border-color: var(--accent); color: var(--on-dark); background: var(--accent); }
+.button.button-on-dark { border-color: var(--on-dark); color: var(--on-dark); }
 .button:active { transform: scale(.97); transition-duration: 0ms; }
-/* The big call button would shrink by ~7 px at .97; .98 keeps the press visible but calm. */
-.home-call-button:active { transform: scale(.98); }
 @media (hover: hover) and (pointer: fine) {
   .button:hover { color: var(--on-dark); background: var(--ink); }
   .button-accent:hover { border-color: var(--ink); background: var(--ink); }
+  .button.button-on-dark:hover { color: var(--ink); background: var(--paper); }
 }
 
-.quiet-band { background: var(--quiet); }
-.section { width: var(--page); margin: 0 auto; padding: var(--space-8) 0; }
-
-.service-list { border-top: 1px solid var(--line); }
-.service-row { padding: 1.35rem 0; border-bottom: 1px solid var(--line); }
-.service-row strong { font-size: var(--step-lg); }
-.treatment-group h2 { margin-bottom: 1.5rem; }
-
-.two-column { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.8rem, 5vw, 5rem); align-items: start; }
-.fact-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-.fact-list li { padding: 1.15rem 0; border-bottom: 1px solid var(--line); }
-.fact-list span { display: block; color: var(--ink-soft); font-size: var(--step-sm); }
-.fact-list strong { display: block; margin-top: .16rem; font-size: var(--step-lg); }
-.treatment-list a { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; color: var(--ink); text-decoration: none; transition: color 150ms ease; }
-.treatment-list a::after { content: "→"; color: var(--accent); font-weight: 700; }
-@media (hover: hover) and (pointer: fine) {
-  .treatment-list a:hover { color: var(--accent); }
-}
-.treatment-list a:active { color: var(--accent); transition-duration: 0ms; }
-
-
-.page-grid { width: var(--page); margin: 0 auto; padding: 0 0 var(--space-8); display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(15rem, .55fr); gap: clamp(2rem, 7vw, 8rem); }
-.page-grid.single-column { grid-template-columns: minmax(0, 1fr); }
-.page-grid.contact-grid { width: min(760px, var(--page)); grid-template-columns: minmax(0, 1fr); }
-
-
-.timeline { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-.timeline li { display: grid; grid-template-columns: 6.25rem 1fr; gap: var(--space-4); padding: 1.15rem 0; border-bottom: 1px solid var(--line); }
-.timeline .timeline-year { color: var(--accent); font-size: var(--step-base); font-weight: 700; white-space: nowrap; }
-.timeline span { color: var(--ink-soft); }
-
-.location-block { padding: var(--space-6); color: var(--on-dark); background: var(--ink); }
-.location-block h2 { color: var(--on-dark); }
-.location-block p { margin: .8rem 0; color: var(--on-dark-soft); }
-.location-block .button { margin-top: 1.1rem; border-color: var(--on-dark); color: var(--on-dark); }
-.location-block:not(.location-block--light) a:focus-visible { outline-color: var(--on-dark); }
-.location-block--light { border: 1px solid var(--line); color: var(--ink); background: var(--paper); }
-.location-block--light h2 { color: var(--ink); }
-.location-block--light p { color: var(--ink-soft); }
-.location-block--light .button { border-color: var(--ink); color: var(--ink); }
-@media (hover: hover) and (pointer: fine) {
-  .location-block .button:hover { color: var(--ink); background: var(--paper); }
-  .location-block--light .button:hover { color: var(--on-dark); background: var(--ink); }
-}
-
-.contact-panel { display: grid; grid-template-columns: 1fr auto; gap: var(--space-4); align-items: center; padding: var(--space-5) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.contact-panel p { margin: .25rem 0 0; color: var(--ink-soft); }
-.contact-panel h2 { font-family: var(--font-sans); font-size: var(--step-lg); font-weight: 700; letter-spacing: 0; }
-.call-panel-section { width: var(--page); margin: 0 auto; padding: 0 0 var(--space-8); }
-.contact-location-section { padding-top: var(--space-7); }
-.practice-contact-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, .95fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
-.phone-link { display: inline-block; color: var(--accent); font-size: var(--step-xl); font-weight: 700; text-decoration: none; white-space: nowrap; transition: transform 140ms var(--ease-out); }
+.phone-link { display: inline-block; color: var(--accent); font-size: var(--step-lg); font-weight: 700; text-decoration: none; white-space: nowrap; transition: transform 140ms var(--ease-out); }
+.phone-link--large { font-size: var(--step-xl); line-height: 1.1; }
 .phone-link:active { transform: scale(.97); transition-duration: 0ms; }
-.phone-international { margin: .35rem 0 0; color: var(--ink-soft); font-size: var(--step-sm); }
+.sec-body > .phone-link { margin-top: var(--space-5); }
+.sec-body > .phone-link--large { margin-top: 0; }
+.phone-international { margin: var(--space-2) 0 var(--space-5); color: var(--ink-soft); }
 @media (hover: hover) and (pointer: fine) {
-  .phone-link:hover { text-decoration: underline; }
+  .phone-link:hover { text-decoration: underline; text-underline-offset: .15em; }
 }
 
-.site-footer { border-top: 1px solid var(--line); }
-.footer-inner { width: var(--page); margin: auto; padding: var(--space-6) 0; display: flex; align-items: start; justify-content: space-between; gap: 1rem; color: var(--ink-soft); font-size: var(--step-sm); }
-.footer-inner strong { color: var(--ink); }
-.footer-inner a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); }
-.footer-legal { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: -.6rem; }
-.footer-legal a { text-decoration: none; transition: color 150ms ease; }
-@media (hover: hover) and (pointer: fine) {
-  .footer-legal a:hover { color: var(--accent); }
+/* ── Start page ───────────────────────────────────────────────────────── */
+
+/* The hero is a size container so the portrait can bleed to the right window edge:
+   100cqw is the window width without the scrollbar. */
+.hero { container-type: inline-size; padding-block: var(--space-7) var(--space-8); }
+.hero-text { grid-column: 1 / 8; align-self: center; padding-block: var(--space-6); }
+.hero-lead { max-width: 30em; }
+.home-call-button { flex-direction: column; align-items: flex-start; gap: .1rem; margin-top: var(--space-6); padding: .8rem 1.4rem; }
+.home-call-label { font-size: var(--step-base); }
+.home-call-number { font-size: var(--step-lg); line-height: 1.1; white-space: nowrap; }
+/* The big call button would shrink by ~7 px at .97; .98 keeps the press visible but calm. */
+.home-call-button:active { transform: scale(.98); }
+.hero-note { margin: var(--space-3) 0 0; color: var(--ink-soft); font-size: var(--step-sm); }
+.hero-portrait {
+  grid-column: 8 / 13;
+  margin-right: calc((100cqw - min(var(--page-max), 100cqw - 2 * var(--margin))) / -2);
+  aspect-ratio: 4 / 5;
+  background: var(--quiet);
 }
-.footer-inner a:active { color: var(--accent); transition-duration: 0ms; }
+.portrait-photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 80% 50%; }
 
-.legal-content { width: min(760px, var(--page)); margin: 0 auto; padding: 0 0 var(--space-8); }
-.legal-row { padding: 1.7rem 0; border-top: 1px solid var(--line); }
-.legal-row h2 { font-family: var(--font-sans); font-size: var(--step-base); font-weight: 700; letter-spacing: 0; }
-.legal-row p { max-width: 44rem; margin: .55rem 0 0; color: var(--ink-soft); }
+/* Experience: one set sentence instead of a stats bar. */
+.experience-sentence { grid-column: 1 / 11; font-size: var(--step-xl); line-height: 1.12; letter-spacing: -.01em; }
+.set-sentence-link { grid-column: 1 / 13; margin: var(--space-5) 0 0; }
 
-.notfound { width: var(--page); margin: 0 auto; padding: var(--space-8) 0; text-align: center; }
-.notfound-inner { max-width: 40rem; margin: 0 auto; }
+/* Regions: a typographic index, not cards. */
+.region-list { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-7); margin: var(--space-5) 0 0; padding: 0; list-style: none; font-family: var(--font-title); font-weight: 340; font-size: var(--step-xl); line-height: 1.15; letter-spacing: -.02em; }
+.regions-more { margin: var(--space-4) 0 0; color: var(--ink-soft); }
+
+/* First visit: a slip of paper on the stone surface. */
+.visit-list { margin: 0; padding: var(--space-6) clamp(var(--space-5), 3vw, var(--space-7)); display: grid; gap: var(--space-5); background: var(--paper); }
+.visit-list div { display: grid; grid-template-columns: 11rem 1fr; gap: var(--space-4); }
+.visit-list dt { font-weight: 700; }
+.visit-list dd { margin: 0; }
+.visit-list a { color: var(--accent); font-weight: 700; white-space: nowrap; transition: color 150ms ease; }
+
+/* Methods: two columns of name and sentence. */
+.method-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--gap); }
+.method-list p { margin: var(--space-3) 0 0; }
+.method-list h3 a { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .2em; transition: color 150ms ease; }
+.method { scroll-margin-top: calc(var(--header-h) + var(--space-6)); }
+@media (hover: hover) and (pointer: fine) {
+  .method-list h3 a:hover, .visit-list a:hover { color: var(--accent); }
+}
+.method-list h3 a:active, .visit-list a:active { color: var(--ink); transition-duration: 0ms; }
+
+/* Access: one dark surface across the full width. */
+.access-photo { grid-column: 1 / 7; align-self: center; }
+.access-text { grid-column: 8 / 13; align-self: center; }
+.access-text--first { grid-column: 1 / 6; }
+.access-photo--last { grid-column: 7 / 13; }
+.practice-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.access-address { margin: var(--space-5) 0 0; font-size: var(--step-lg); line-height: 1.35; }
+.access-facts { margin: var(--space-5) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); color: var(--on-dark-soft); }
+.access-hours { margin: var(--space-5) 0 0; color: var(--on-dark-soft); }
+.access-text .button-row { margin-top: var(--space-6); }
+#anfahrt, #come-arrivare { scroll-margin-top: var(--header-h); }
+
+/* ── Inner pages ──────────────────────────────────────────────────────── */
+
+.page-intro { padding-block: var(--space-8) var(--space-9); }
+.page-intro-text { grid-column: 1 / 10; }
+
+.complaint-list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-4); font-family: var(--font-serif); font-size: var(--step-lg); line-height: 1.3; }
+
+/* Dr. Bertol, "split stage": the portrait stays in view on wide screens. */
+.about { padding-block: var(--space-7) var(--space-9); }
+.about-stage { grid-column: 1 / 6; position: sticky; top: calc(var(--header-h) + var(--space-6)); align-self: start; aspect-ratio: 4 / 5; background: var(--quiet); }
+.about-body { grid-column: 7 / 13; padding-top: var(--space-6); }
+.about-sentence { margin-top: var(--space-5); max-width: 30em; }
+.cv-chapter { margin-top: var(--space-8); }
+.cv-list { position: relative; margin: var(--space-5) 0 0; padding: 0 0 0 var(--space-6); list-style: none; }
+/* The CV axis: a green line down the chapter with a dot at every entry. */
+.cv-list::before { content: ""; position: absolute; left: 5px; top: .9rem; bottom: .9rem; width: 2px; background: var(--accent); transform-origin: top; }
+.cv-list li { position: relative; display: grid; grid-template-columns: 9.5rem 1fr; gap: var(--space-4); padding-block: var(--space-3); }
+.cv-list li::before { content: ""; position: absolute; left: calc(-1 * var(--space-6)); top: calc(var(--space-3) + .55rem); width: 12px; height: 12px; border: 2px solid var(--accent); border-radius: 50%; background: var(--accent); }
+.cv-year { font-family: var(--font-title); font-weight: 340; font-size: var(--step-lg); line-height: 1.2; white-space: nowrap; }
+.cv-list p { margin: .2rem 0 0; }
+
+/* Signature motion, scroll-linked and decorative only: the axis draws itself
+   down as the chapter scrolls in, and each dot fills as its entry passes the
+   middle of the screen. Text is never hidden. Without support, or with reduced
+   motion, line and dots are simply there. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cv-list::before { animation: cv-axis linear both; animation-timeline: view(); animation-range: entry 10% cover 60%; }
+    .cv-list li::before { animation: cv-dot linear both; animation-timeline: view(); animation-range: cover 42% cover 50%; }
+    @keyframes cv-axis { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    @keyframes cv-dot { from { background: var(--paper); } to { background: var(--accent); } }
+  }
+}
+
+.legal-content { padding-bottom: var(--space-9); }
+.legal-row { grid-column: 1 / 13; display: grid; grid-template-columns: subgrid; padding-block: var(--space-5); }
+.legal-row h2 { grid-column: 1 / 5; font-family: var(--font-sans); font-size: var(--step-base); font-weight: 700; letter-spacing: 0; line-height: 1.6; }
+.legal-row p { grid-column: 5 / 12; margin: 0; }
+
+/* ── Footer ───────────────────────────────────────────────────────────── */
+
+.site-footer { padding-block: var(--space-8) var(--space-7); background: var(--quiet); }
+.footer-name { margin: 0 0 var(--space-7); font-family: var(--font-title); font-weight: 340; font-size: var(--step-display); line-height: 1; letter-spacing: -.025em; }
+.footer-grid { row-gap: var(--space-5); color: var(--ink-soft); }
+.footer-grid p { margin: 0; }
+.footer-practice { grid-column: 1 / 6; }
+.footer-address { grid-column: 6 / 10; }
+.footer-grid a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); transition: color 150ms ease; }
+.footer-address a { min-height: 0; padding-block: .3rem; }
+.footer-legal { grid-column: 10 / 13; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 1.25rem; margin-top: -.55rem; }
+.footer-legal a { text-decoration: none; }
+/* Tree logo, small, in the footer corner of every page (Dr. Bertol, 24.12.2026). */
+.footer-orthopedic-logo { display: block; width: 2.75rem; height: auto; margin-left: auto; mix-blend-mode: multiply; } /* multiply: the PNG has a white background */
+@media (hover: hover) and (pointer: fine) {
+  .footer-grid a:hover { color: var(--accent); }
+}
+.footer-grid a:active { color: var(--accent); transition-duration: 0ms; }
+
+/* ── 404 ──────────────────────────────────────────────────────────────── */
+
+.notfound { width: var(--page); margin: 0 auto; padding: var(--space-9) 0; text-align: center; }
+.notfound-inner { max-width: 44rem; margin: 0 auto; }
 .notfound-code { color: var(--accent); font-weight: 700; letter-spacing: .1em; }
-.notfound .intro-copy { margin-left: auto; margin-right: auto; }
-.notfound .button-row { justify-content: center; }
+.notfound .intro-copy { margin: var(--space-5) auto 0; max-width: 34em; color: var(--ink-soft); font-size: var(--step-lg); }
+.notfound .button-row { justify-content: center; margin-top: var(--space-6); }
 .notfound-call { margin-top: 2rem; }
 .notfound-meta { margin-top: 1.5rem; color: var(--ink-soft); font-size: var(--step-sm); }
 
+/* Draft placeholders (components/Todo.tsx). Never shipped: production builds fail on them. */
+.draft-todo { padding: 0 .2em; color: var(--ink); background: #ffe58a; }
+.draft-todo-q { font-size: var(--step-sm); font-weight: 700; }
+
+/* ── Medium screens: headings above their content ─────────────────────── */
+
+@media (max-width: 1023px) {
+  .sec-head { grid-column: 1 / 13; margin-bottom: var(--space-6); }
+  .sec-body { grid-column: 1 / 12; }
+  .hero-text { grid-column: 1 / 8; }
+  .access-photo, .access-photo--last { grid-column: 1 / 13; }
+  .access-text, .access-text--first { grid-column: 1 / 11; margin-top: var(--space-7); }
+  .access-text--first { margin-top: 0; }
+  .access-photo--last { margin-top: var(--space-7); order: 2; }
+  .footer-practice { grid-column: 1 / 7; }
+  .footer-address { grid-column: 7 / 13; }
+  .footer-legal { grid-column: 1 / 13; margin-top: 0; }
+}
+
+/* ── Phones ───────────────────────────────────────────────────────────── */
+
 @media (max-width: 760px) {
-  :root { --page: min(100% - 2rem, 1120px); }
-  .header-inner { min-height: 4.25rem; }
+  :root { --header-h: 4.25rem; }
+  .grid > * { grid-column: 1 / -1; }
   .brand img { width: 2.6rem; }
   .brand-copy strong { font-size: var(--step-sm); }
   .desktop-nav { display: none; }
@@ -351,25 +464,30 @@ h3 { font-family: var(--font-sans); font-size: var(--step-lg); font-weight: 700;
   .header-call-label { display: inline; }
   .mobile-menu a { padding: .68rem 0; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 700; text-decoration: none; }
   .mobile-menu .language-mobile { color: var(--accent); }
-  .two-column, .page-grid { grid-template-columns: 1fr; }
-  .home-hero { padding: var(--space-7) 1.2rem var(--space-6); gap: var(--space-6); }
-  .experience-strip { grid-template-columns: 1fr; }
-  .page-intro { padding: var(--space-7) 0 var(--space-6); }
-  .practice-intro, .practice-contact-content, .about-intro { grid-template-columns: 1fr; }
-  .section { padding: var(--space-7) 0; }
-  .timeline li { grid-template-columns: 5.75rem 1fr; gap: var(--space-3); }
-  .contact-panel { grid-template-columns: 1fr; }
-  .footer-inner { display: grid; }
+
+  .hero { padding-block: var(--space-6) var(--space-8); }
+  .hero-text { padding-block: 0; }
+  .hero-portrait { order: 2; margin: var(--space-7) calc((100cqw - min(var(--page-max), 100cqw - 2 * var(--margin))) / -2) 0; aspect-ratio: 4 / 3; }
+  .sec-head { margin-bottom: var(--space-5); }
+  .visit-list div { grid-template-columns: 1fr; gap: 0; }
+  .method-list { grid-template-columns: 1fr; }
+  .access-text, .access-text--first { margin-top: var(--space-6); }
+  .access-text--first { margin-top: 0; }
+  .access-photo--last { margin-top: var(--space-6); }
+  .page-intro { padding-block: var(--space-7) var(--space-8); }
+  .about { padding-top: 0; }
+  .about-stage { position: static; aspect-ratio: 4 / 3; margin-inline: calc(var(--margin) * -1); }
+  .about-body { padding-top: var(--space-6); }
+  .cv-chapter { margin-top: var(--space-7); }
+  .cv-list li { grid-template-columns: 1fr; gap: 0; }
+  .legal-row { display: block; }
+  .legal-row p { margin-top: var(--space-2); }
+  .footer-name { margin-bottom: var(--space-6); }
 }
 
 /* Very narrow phones: name only, so the header stays on one line. */
 @media (max-width: 359px) {
   .brand-copy span { display: none; }
-}
-
-@media (max-width: 600px) {
-  .home-hero { grid-template-columns: 1fr; }
-  .hero-portrait { aspect-ratio: 16 / 9; }
 }
 
 /* Sticky call/route bar, mobile only */
@@ -415,7 +533,8 @@ h3 { font-family: var(--font-sans); font-size: var(--step-lg); font-weight: 700;
 
 /* Reduced motion (last in the file, so it overrides every rule above with the
    same specificity). Nothing moves or scales; colour changes stay as feedback,
-   and the menu, scrim and page changes become short fades without movement. */
+   and the menu, scrim and page changes become short fades without movement.
+   The scroll-linked header edge and CV axis are already off (no-preference). */
 @media (prefers-reduced-motion: reduce) {
   .button:active, .home-call-button:active, .phone-link:active, .sticky-cta a:active,
   .menu-button:active, .header-call:active { transform: none; }

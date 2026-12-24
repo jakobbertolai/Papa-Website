@@ -2,16 +2,7 @@
 // 404 page all read from here: change a number, an address or a URL only here.
 
 export type Language = "de" | "it";
-export type PageName =
-  | "home"
-  | "services"
-  | "manualMedicine"
-  | "infiltrations"
-  | "practice"
-  | "about"
-  | "contact"
-  | "imprint"
-  | "privacy";
+export type PageName = "home" | "services" | "about" | "contact" | "imprint" | "privacy";
 
 export const languages: Language[] = ["de", "it"];
 
@@ -21,9 +12,6 @@ export const routes: Record<Language, Record<PageName, string>> = {
   de: {
     home: "/",
     services: "/leistungen/",
-    manualMedicine: "/leistungen/manuelle-medizin/",
-    infiltrations: "/leistungen/infiltrationen/",
-    practice: "/praxis/",
     about: "/dr-bertol/",
     contact: "/kontakt/",
     imprint: "/impressum/",
@@ -32,9 +20,6 @@ export const routes: Record<Language, Record<PageName, string>> = {
   it: {
     home: "/it/",
     services: "/it/prestazioni/",
-    manualMedicine: "/it/prestazioni/medicina-manuale/",
-    infiltrations: "/it/prestazioni/infiltrazioni/",
-    practice: "/it/studio/",
     about: "/it/dr-bertol/",
     contact: "/it/contatto/",
     imprint: "/it/note-legali/",
@@ -42,12 +27,17 @@ export const routes: Record<Language, Record<PageName, string>> = {
   },
 };
 
-// Pages outside the main navigation mark their parent entry as current.
-export const navParent: Partial<Record<PageName, PageName>> = {
-  manualMedicine: "services",
-  infiltrations: "services",
-  practice: "contact",
-};
+// Sections that used to be pages of their own (Etappe 4). The old URLs redirect
+// here with 308 (vercel.json "redirects"): change both places together.
+export const anchors = {
+  de: { manualMedicine: "manuelle-medizin", infiltrations: "infiltrationen", access: "anfahrt" },
+  it: { manualMedicine: "medicina-manuale", infiltrations: "infiltrazioni", access: "come-arrivare" },
+} as const;
+
+/** "/leistungen/#manuelle-medizin" and the like. */
+export function anchorHref(language: Language, page: PageName, anchor: keyof (typeof anchors)["de"]) {
+  return `${routes[language][page]}#${anchors[language][anchor]}`;
+}
 
 export const practice = {
   name: "Dr. Erich Bertol",
@@ -57,7 +47,8 @@ export const practice = {
     international: "+39 0473 661012",
   },
   address: {
-    street: "Otto-Huber-Straße 45",
+    // Official bilingual street name; Italian pages use "Via Otto Huber 45" (confirmed 24.12.2026).
+    street: { de: "Otto-Huber-Straße 45", it: "Via Otto Huber 45" } as Record<Language, string>,
     postalCode: "39012",
     city: { de: "Meran", it: "Merano" } as Record<Language, string>,
     region: "BZ",
@@ -75,7 +66,26 @@ export function cityLine(language: Language) {
   return `${address.postalCode} ${address.city[language]}`;
 }
 
-/** "Otto-Huber-Straße 45, 39012 Meran" */
+/** "Otto-Huber-Straße 45, 39012 Meran" or "Via Otto Huber 45, 39012 Merano" */
 export function addressLine(language: Language) {
-  return `${address.street}, ${cityLine(language)}`;
+  return `${address.street[language]}, ${cityLine(language)}`;
+}
+
+/** How to find and reach the practice (all confirmed by Dr. Bertol, 24.12.2026). */
+export function accessFacts(language: Language): string[] {
+  return language === "de"
+    ? [
+        "Erdgeschoss, barrierefreier Zugang",
+        "Vordereingang mit Klingel und Praxisschild",
+        "Parken direkt an der Praxis",
+        "Bushaltestelle Rennweg: 10 Minuten zu Fuß",
+        "Bahnhof Meran: 20 Minuten zu Fuß",
+      ]
+    : [
+        "Piano terra, accesso senza barriere",
+        "Ingresso principale con campanello e targa dello studio",
+        "Parcheggio direttamente presso lo studio",
+        "Fermata dell’autobus Via delle Corse (Rennweg): 10 minuti a piedi",
+        "Stazione di Merano: 20 minuti a piedi",
+      ];
 }
