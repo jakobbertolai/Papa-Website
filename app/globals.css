@@ -531,6 +531,174 @@ main { overflow-x: clip; }
   .site-root { padding-bottom: 0; }
 }
 
+/* ══ Cinematic layer (Etappe 5, 2026-12-24) ══════════════════════════════
+   Everything below is decoration on top of the finished page. Rules it keeps:
+   - CSS only (plus the arrival mark in RootDocument.tsx), no library, no request.
+   - Text is never hidden. Scroll-linked effects move, draw or deepen; at every
+     scroll position the content is readable (both ends pass 4.5:1).
+   - The opening sequence plays once on arrival from outside the site, not on
+     every click (html[data-nav="internal"], set in RootDocument.tsx).
+   - Only transform, opacity, filter (one heading, once), clip-path and colour.
+   - prefers-reduced-motion: everything that moves is off; texture and light stay.
+   - Scroll-linked parts sit behind @supports; without support the page is static. */
+
+:root {
+  /* Film grain: static SVG noise, rendered once per tile (CSP allows data: images).
+     Ink-coloured on light surfaces, white on the dark band; alpha 0–9 %. */
+  --grain-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .09 0 0 0 0 .18 0 0 0 0 .25 .16 0 0 0 -.04'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+  --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .10 0 0 0 -.03'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+  /* Softer arrival for the one-off opening sequence: the strong --ease-out would
+     finish it in a third of its time, which reads as snappy, not as a film. */
+  --ease-drawer: cubic-bezier(.32, .72, 0, 1);
+  --dark-glow: #22415a; /* light pool on the dark band; --on-dark-soft on it 8.6:1 */
+}
+
+/* ── Texture and light (static, also with reduced motion) ── */
+
+body { background: var(--grain-ink), var(--paper); }
+.site-header, .header-inner { background: var(--grain-ink), var(--paper); }
+.band--stone, .site-footer { background: var(--grain-ink), var(--quiet); }
+.visit-list { background: var(--grain-ink), var(--paper); box-shadow: 0 1px 0 rgb(23 47 64 / .04), 0 18px 40px -24px rgb(23 47 64 / .28); }
+/* The dark band: a soft pool of light from the upper right, like a window. */
+.band--dark { background: var(--grain-light), radial-gradient(90% 75% at 88% 0%, var(--dark-glow) 0%, transparent 62%), var(--ink); }
+
+/* Photos: one grade for all (a touch more contrast, a touch less colour), so the
+   old photos sit in one light until the photo shoot. */
+.portrait-photo, .practice-photo { filter: contrast(1.04) saturate(.9); }
+
+/* The hero portrait melts into the paper instead of ending on a hard edge:
+   from the left on wide screens, from the top on phones. */
+.hero-portrait { overflow: hidden; background: none; }
+.hero-portrait .portrait-photo { mask-image: linear-gradient(to right, transparent, #000 14%); }
+.about-stage { overflow: hidden; }
+
+/* The waiting-room photo on the dark band: vignette, so its edges fall into the band. */
+.access-photo { position: relative; overflow: hidden; }
+.access-photo::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgb(23 47 64 / .55) 100%); }
+
+/* Section ornaments: a chapter number above every section heading, a short
+   accent rule below it. The number is hidden from screen readers ("/ ''"). */
+main { counter-reset: chapter; }
+.sec-head::before {
+  counter-increment: chapter;
+  content: counter(chapter, decimal-leading-zero);
+  content: counter(chapter, decimal-leading-zero) / "";
+  display: block;
+  margin-bottom: var(--space-4);
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: var(--step-base);
+  letter-spacing: .06em;
+}
+.band--dark .sec-head::before { color: var(--on-dark-soft); }
+.sec-head::after { content: ""; display: block; width: 3rem; height: 2px; margin-top: var(--space-5); background: var(--accent); transform-origin: left; }
+
+/* Footer title card: the name sits in a clipped line it can rise out of. */
+.footer-name { overflow: clip; padding-bottom: .08em; }
+.footer-name span { display: inline-block; }
+
+/* Desktop navigation: the underline is a drawn rule instead of text-decoration,
+   so it can grow on hover. The current page keeps it. */
+.desktop-nav a:not(.language-link) { position: relative; }
+.desktop-nav a[aria-current="page"] { text-decoration: none; }
+.desktop-nav a:not(.language-link)::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -.4rem; height: 2px;
+  background: var(--accent); transform: scaleX(0); transform-origin: left;
+  transition: transform 200ms var(--ease-out);
+}
+.desktop-nav a[aria-current="page"]::after { transform: scaleX(1); }
+
+/* ── Motion ── */
+
+@media (prefers-reduced-motion: no-preference) {
+
+  /* Page changes: the old page settles back and fades, the new one rises 10 px
+     into place. Still only opacity and transform, never sideways. */
+  ::view-transition-old(root) { animation: vt-out 200ms var(--ease-out) both; }
+  ::view-transition-new(root) { animation: vt-in 300ms var(--ease-out) 40ms both; }
+  @keyframes vt-out { to { opacity: 0; transform: scale(.985); } }
+  @keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+
+  /* Opening sequence on the start page (arrival from outside only): the lines
+     rise in order, the headline comes into focus, the portrait slowly settles
+     (Ken Burns, transform only, so the photo is visible from the first frame). */
+  html:not([data-nav="internal"]) .hero-text > * { animation: rise 900ms var(--ease-drawer) both; }
+  html:not([data-nav="internal"]) .hero-text > :nth-child(1) { animation-delay: 40ms; }
+  html:not([data-nav="internal"]) .hero-text > :nth-child(2) { animation-name: focus-in; animation-duration: 1200ms; animation-delay: 100ms; }
+  html:not([data-nav="internal"]) .hero-text > :nth-child(3) { animation-delay: 320ms; }
+  html:not([data-nav="internal"]) .hero-text > :nth-child(4) { animation-delay: 420ms; }
+  html:not([data-nav="internal"]) .hero-text > :nth-child(5) { animation-delay: 500ms; }
+  html:not([data-nav="internal"]) :is(.hero, .about-stage) .portrait-photo { animation: ken-burns 3200ms var(--ease-in-out) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes focus-in { from { opacity: 0; transform: translateY(18px); filter: blur(10px); } }
+  @keyframes ken-burns { from { transform: scale(1.08); } }
+
+  /* Hover details, fine pointers only. The call button gets one glint of light
+     across it; the navigation rule grows from the left. */
+  @media (hover: hover) and (pointer: fine) {
+    .desktop-nav a:not(.language-link):hover::after { transform: scaleX(1); }
+    .button-accent { position: relative; overflow: hidden; isolation: isolate; }
+    .button-accent::after {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .2) 50%, transparent 65%);
+      transform: translateX(-120%);
+    }
+    .button-accent:hover::after { transform: translateX(120%); transition: transform 700ms var(--ease-out); }
+  }
+
+  @supports (animation-timeline: view()) {
+    /* Section headings settle 24 px into place as they enter; the accent rule
+       below them draws out from the left. */
+    .sec-head h2 { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+    .sec-head::after { animation: draw linear both; animation-timeline: view(); animation-range: entry 40% cover 40%; }
+    @keyframes settle { from { transform: translateY(1.5rem); } }
+    @keyframes draw { from { transform: scaleX(0); } }
+
+    /* Region names deepen from the second ink to full ink one after another as
+       the list crosses the screen (both colours pass 4.5:1). */
+    .region-list { view-timeline-name: --regions; }
+    .region-list li { animation: deepen linear both; animation-timeline: --regions; }
+    .region-list li:nth-child(1) { animation-range: cover 18% cover 30%; }
+    .region-list li:nth-child(2) { animation-range: cover 22% cover 34%; }
+    .region-list li:nth-child(3) { animation-range: cover 26% cover 38%; }
+    .region-list li:nth-child(4) { animation-range: cover 30% cover 42%; }
+    .region-list li:nth-child(5) { animation-range: cover 34% cover 46%; }
+    @keyframes deepen { from { color: var(--ink-soft); } to { color: var(--ink); } }
+
+    /* The slip of paper ("Ihr erster Termin") lands: it comes up slightly tilted
+       and lies down flat. */
+    .visit-list { animation: land linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    @keyframes land { from { transform: translateY(2.5rem) rotate(-1.2deg); } }
+
+    /* The waiting-room photo eases out of a slow zoom while the band scrolls by. */
+    .access-photo .practice-photo { animation: push-out linear both; animation-timeline: view(); animation-range: cover 0% cover 70%; }
+    @keyframes push-out { from { transform: scale(1.1); } }
+
+    /* Footer title card: the name rises out of its line as the footer comes in. */
+    .footer-name span { animation: title-card linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+    @keyframes title-card { from { transform: translateY(70%); } }
+  }
+
+  /* The experience sentence is read line by line: the ink fills it from the top
+     as it scrolls up the screen. Both ends of the fill pass 4.5:1. */
+  @supports (animation-timeline: view()) and ((background-clip: text) or (-webkit-background-clip: text)) {
+    .experience-sentence {
+      background: linear-gradient(to bottom, var(--ink) 50%, var(--ink-soft) 50%) 0 100% / 100% 200% no-repeat;
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent;
+      animation: read-fill linear both; animation-timeline: view(); animation-range: cover 20% cover 55%;
+    }
+    .experience-sentence::selection { color: var(--ink); }
+    @keyframes read-fill { to { background-position: 0 0; } }
+  }
+}
+
+/* Phones: the portrait sits below the text, so it fades in from the top edge. */
+@media (max-width: 760px) {
+  .hero-portrait .portrait-photo { mask-image: linear-gradient(to bottom, transparent, #000 22%); }
+}
+
 /* Reduced motion (last in the file, so it overrides every rule above with the
    same specificity). Nothing moves or scales; colour changes stay as feedback,
    and the menu, scrim and page changes become short fades without movement.

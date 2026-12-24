@@ -191,7 +191,8 @@ function Footer({ language }: LangProps) {
   return (
     <footer className="site-footer">
       <div className="wrap">
-        <p className="footer-name">{practice.name}</p>
+        {/* The span rises out of the line as the footer scrolls in (globals.css, "title card"). */}
+        <p className="footer-name"><span>{practice.name}</span></p>
         <div className="grid footer-grid">
           <p className="footer-practice">
             {text.footer}
