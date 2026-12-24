@@ -2,6 +2,7 @@
 // Only the mobile menu (MobileMenu.tsx) runs in the browser.
 
 import MobileMenu from "./MobileMenu";
+import Todo from "./Todo";
 import {
   address,
   addressLine,
@@ -249,9 +250,43 @@ function CallPanel({ language }: Pick<PageProps, "language">) {
   );
 }
 
+// Draft for Etappe 4 ("Der Befund"). Texts: outputs/texte-umbau-de-it.md.
+// Every <Todo> is an answer still missing from Dr. Bertol.
 function Home({ language }: Pick<PageProps, "language">) {
   const de = language === "de";
   const text = labels[language];
+  const experience: [string, string][] = de
+    ? [
+        ["seit 2002", "Facharzt für Orthopädie"],
+        ["2002–2006", "Oberarzt der Orthopädie, Krankenhaus Meran"],
+        ["seit 2006", "Eigene Praxis für konservative Orthopädie"],
+      ]
+    : [
+        ["dal 2002", "Specialista in ortopedia"],
+        ["2002–2006", "Medico dirigente di ortopedia, ospedale di Merano"],
+        ["dal 2006", "Studio di ortopedia conservativa"],
+      ];
+  // Regions are placeholders until Dr. Bertol names them (F15) and describes them (F16).
+  const regions = de
+    ? ["Rücken", "Nacken", "Schulter", "Hüfte", "Knie"]
+    : ["Schiena", "Collo", "Spalla", "Anca", "Ginocchio"];
+  const methods = [
+    {
+      href: routes[language].manualMedicine,
+      name: text.manualMedicine,
+      body: de
+        ? "Der Tastbefund führt zu einer Diagnose. Die therapeutische Mobilisation oder Manipulation kann der Diagnose folgen."
+        : "Il reperto palpatorio porta a una diagnosi. La mobilizzazione o la manipolazione terapeutica può seguire la diagnosi.",
+    },
+    {
+      href: routes[language].infiltrations,
+      name: text.infiltrations,
+      body: de
+        ? "Gezieltes Einbringen von Medikamenten am Bewegungsapparat."
+        : "Somministrazione mirata di farmaci a livello dell’apparato locomotore.",
+    },
+  ];
+
   return (
     <>
       <section className="home-hero">
@@ -260,10 +295,15 @@ function Home({ language }: Pick<PageProps, "language">) {
           <img className="home-orthopedic-logo" src="/orthopedic-logo.png" alt="" width={283} height={260} fetchPriority="low" />
           <h1>{practice.name}</h1>
           <p className="home-hero-role">{de ? "Facharzt für Orthopädie · Meran" : "Specialista in ortopedia · Merano"}</p>
-          <p className="intro-copy">
+          <p className="home-statement">
             {de
-              ? "Konservative Behandlung ist die Alternative zur operativen Behandlung."
-              : "Il trattamento conservativo è l’alternativa al trattamento chirurgico."}
+              ? "Früher Wirbelsäulenchirurg am Krankenhaus Meran, heute konservativer Orthopäde."
+              : "Già chirurgo della colonna vertebrale all’ospedale di Merano, oggi ortopedico conservativo."}
+          </p>
+          <p className="home-lead">
+            {de
+              ? "Die Praxis untersucht und behandelt Beschwerden des Bewegungsapparats konservativ, also ohne Operation."
+              : "Lo studio visita e tratta i disturbi dell’apparato locomotore in modo conservativo, cioè senza intervento chirurgico."}
           </p>
           <div className="home-call">
             {/* One call target: label and number together, so the number stays readable for landline callers. */}
@@ -272,33 +312,108 @@ function Home({ language }: Pick<PageProps, "language">) {
               <span className="home-call-number">{phone.display}</span>
             </a>
           </div>
-          <p className="home-appointment">{text.appointment}</p>
-          <p className="home-services-link">
-            <a href={routes[language].services}>{text.services}</a>
+          <p className="home-appointment">
+            {de ? "Termin über das Sekretariat, erreichbar " : "Appuntamenti tramite segreteria, raggiungibile "}
+            <Todo q="F1">{de ? "Tage und Uhrzeiten" : "giorni e orari"}</Todo>
           </p>
         </div>
         <Portrait language={language} />
       </section>
+
       <section className="home-experience" aria-label={de ? "Erfahrung" : "Esperienza"}>
-        <ul className="experience-strip">
-          <li>{de ? "Facharzt für Orthopädie seit 2002" : "Specialista in ortopedia dal 2002"}</li>
-          <li>{de ? "2002–2006 Oberarzt der Orthopädie, Krankenhaus Meran" : "2002–2006 medico dirigente di ortopedia, ospedale di Merano"}</li>
-          <li>{de ? "Eigene Praxis für konservative Orthopädie seit 2006" : "Studio di ortopedia conservativa dal 2006"}</li>
+        <ul className="experience-list">
+          {experience.map(([when, what]) => (
+            <li key={when}>
+              <span className="experience-when">{when}</span>
+              <span className="experience-what">{what}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="section home-regions" aria-labelledby="regions-title">
+        <h2 id="regions-title">{de ? "Wo haben Sie Beschwerden?" : "Dove avverte dolore?"}</h2>
+        <ul className="region-list">
+          {regions.map((region) => (
+            <li key={region}>
+              <h3><Todo q="F15">{region}</Todo></h3>
+              <p><Todo q="F16">{de ? "Ein Satz zu typischen Beschwerden" : "Una frase sui disturbi tipici"}</Todo></p>
+            </li>
+          ))}
         </ul>
       </section>
 
       <section className="quiet-band">
-        <div className="section two-column">
-          <div>
-            <h2>{text.methods}</h2>
+        <div className="section home-visit">
+          <div aria-labelledby="visit-title" role="group">
+            <h2 id="visit-title">{de ? "Ihr erster Termin" : "La prima visita"}</h2>
+            <dl className="visit-list">
+              <div>
+                <dt>{de ? "Termin" : "Appuntamento"}</dt>
+                <dd>
+                  {de ? "Telefonisch über das Sekretariat, " : "Telefonicamente tramite la segreteria, "}
+                  <a href={phone.href}>{phone.display}</a>
+                  {de ? ", erreichbar " : ", raggiungibile "}
+                  <Todo q="F1">{de ? "Zeiten" : "orari"}</Todo>
+                </dd>
+              </div>
+              <div>
+                <dt>{de ? "Überweisung" : "Impegnativa"}</dt>
+                <dd><Todo q="F3">{de ? "nötig, nicht nötig oder je nach Fall" : "necessaria o no"}</Todo></dd>
+              </div>
+              <div>
+                <dt>{de ? "Bitte mitbringen" : "Porti con sé"}</dt>
+                <dd><Todo q="F4">{de ? "Befunde, Bilder, Medikamentenliste …" : "referti, immagini, elenco farmaci …"}</Todo></dd>
+              </div>
+              <div>
+                <dt>{de ? "Kosten" : "Costi"}</dt>
+                <dd><Todo q="F5">{de ? "privat, Zusatzversicherung …" : "privato, assicurazione integrativa …"}</Todo></dd>
+              </div>
+              <div>
+                <dt>{de ? "Sprachen" : "Lingue"}</dt>
+                <dd><Todo q="F6">{de ? "Deutsch, Italienisch …" : "tedesco, italiano …"}</Todo></dd>
+              </div>
+            </dl>
           </div>
-          <TreatmentList language={language} />
+          <div aria-labelledby="methods-title" role="group">
+            <h2 id="methods-title">{de ? "Behandlungsmethoden" : "Metodi di trattamento"}</h2>
+            <ul className="method-list">
+              {methods.map((method) => (
+                <li key={method.href}>
+                  <a href={method.href}>{method.name}</a>
+                  <p>{method.body}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
-      <section className="section two-column">
-        <WaitingRoomPhoto language={language} lazy />
-        <Location language={language} />
+      <section className="home-location" aria-labelledby="location-title">
+        <div className="home-location-inner">
+          <WaitingRoomPhoto language={language} lazy />
+          <div className="home-location-text">
+            <h2 id="location-title">{address.city[language]}</h2>
+            <p className="home-location-address">
+              {address.street}
+              <br />
+              {cityLine(language)}
+            </p>
+            <ul className="home-location-facts">
+              <li>
+                {de ? "Barrierefreier Zugang" : "Accesso senza barriere"}
+                {", "}
+                <Todo q="F7">{de ? "Stockwerk, Aufzug" : "piano, ascensore"}</Todo>
+              </li>
+              <li>{de ? "Parken: " : "Parcheggio: "}<Todo q="F8">{de ? "wo und wie weit" : "dove e a che distanza"}</Todo></li>
+              <li>{de ? "Bus: " : "Autobus: "}<Todo q="F9">{de ? "Haltestelle, Linie, Gehzeit" : "fermata, linea, minuti a piedi"}</Todo></li>
+              <li>{text.hours}</li>
+            </ul>
+            <a className="button button-on-dark" href={practice.mapUrl} target="_blank" rel="noreferrer">
+              {text.map}
+            </a>
+          </div>
+        </div>
       </section>
     </>
   );

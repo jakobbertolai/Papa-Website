@@ -2,7 +2,7 @@
   /* Colour */
   --ink: #172f40;
   --ink-soft: #405766;
-  --accent: #16834a;
+  --accent: #13773f;
   --paper: #ffffff;
   --quiet: #f3f5f3;
   --line: #d5dcda;
@@ -21,7 +21,7 @@
   --font-sans: "digitFont", var(--font-text, Arial, Helvetica, sans-serif);
   --font-serif: var(--font-heading, Georgia, "Times New Roman", serif);
   --step-sm: .875rem;                          /* meta, navigation, footer */
-  --step-base: 1rem;                           /* running text, buttons */
+  --step-base: 1.0625rem;                      /* running text, buttons (17 px) */
   --step-lg: 1.1875rem;                        /* lead text, list entries, small headings */
   --step-xl: clamp(1.625rem, 2.6vw, 2.125rem); /* h2, phone numbers */
   --step-display: clamp(2.35rem, 4.8vw, 4.35rem); /* h1 */
@@ -169,32 +169,75 @@ h3 { font-family: var(--font-sans); font-size: var(--step-lg); font-weight: 700;
 .home-hero {
   width: var(--page);
   margin: 0 auto;
-  padding: var(--space-8) clamp(1.4rem, 4vw, 3.5rem) var(--space-7);
+  padding: var(--space-8) 0 var(--space-7);
   display: grid;
   grid-template-columns: 1.1fr .9fr;
   gap: clamp(2rem, 6vw, 6rem);
   align-items: center;
 }
 .home-hero-role { margin: .6rem 0 0; color: var(--accent); font-weight: 700; }
-.home-hero .intro-copy { margin-top: 1.2rem; }
 .home-call { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.8rem; }
 .home-call-button { flex-direction: column; align-items: flex-start; gap: .1rem; padding: .75rem 1.25rem; }
 .home-call-label { font-size: var(--step-base); }
 .home-call-number { font-size: var(--step-xl); line-height: 1.1; white-space: nowrap; }
 .home-appointment { margin: .9rem 0 0; color: var(--ink-soft); font-size: var(--step-base); }
-.home-services-link { margin: .8rem 0 0; }
-.home-services-link a, .page-back a { display: inline-block; padding: .6rem 0; color: var(--accent); font-weight: 700; text-decoration: none; transition: color 150ms ease; }
+.page-back a { display: inline-block; padding: .6rem 0; color: var(--accent); font-weight: 700; text-decoration: none; transition: color 150ms ease; }
 @media (hover: hover) and (pointer: fine) {
-  .home-services-link a:hover, .page-back a:hover { color: var(--ink); }
+  .page-back a:hover { color: var(--ink); }
 }
-.home-services-link a:active, .page-back a:active { color: var(--ink); transition-duration: 0ms; }
+.page-back a:active { color: var(--ink); transition-duration: 0ms; }
 .page-back { margin: 0 0 1.2rem; }
 .hero-portrait { aspect-ratio: 4 / 5; overflow: hidden; background: var(--quiet); }
 .hero-photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 80% 50%; }
 .home-orthopedic-logo { display: block; width: clamp(4rem, 7vw, 5.5rem); height: auto; margin-bottom: 1.6rem; }
-.home-experience { width: var(--page); margin: 0 auto; padding: 0 0 var(--space-6); }
-.experience-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); background: var(--line); }
-.experience-strip li { padding: 1.2rem 1.3rem; background: var(--paper); color: var(--ink); font-weight: 700; }
+.home-statement { max-width: 30rem; margin: var(--space-5) 0 0; font-family: var(--font-serif); font-size: var(--step-xl); line-height: 1.2; letter-spacing: -.02em; }
+.home-lead { max-width: 36rem; margin: var(--space-4) 0 0; font-size: var(--step-lg); }
+
+/* Experience: three facts on a quiet surface, no rules. */
+.home-experience { background: var(--quiet); }
+.experience-list { width: var(--page); margin: 0 auto; padding: var(--space-6) 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-6); list-style: none; }
+.experience-list li { display: grid; gap: var(--space-1); }
+.experience-when { color: var(--accent); font-weight: 700; }
+.experience-what { font-size: var(--step-lg); line-height: 1.35; }
+
+/* Regions: a typographic index, not cards. */
+.home-regions h2 { max-width: 20ch; }
+.region-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--space-6) var(--space-7); margin: var(--space-6) 0 0; padding: 0; list-style: none; }
+.region-list h3 { font-family: var(--font-serif); font-size: var(--step-xl); font-weight: 400; letter-spacing: -.02em; }
+.region-list p { margin: var(--space-2) 0 0; }
+
+/* First visit and methods. */
+.home-visit { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: var(--space-8); align-items: start; }
+.visit-list { margin: var(--space-5) 0 0; display: grid; gap: var(--space-4); }
+.visit-list div { display: grid; grid-template-columns: 10rem 1fr; gap: var(--space-4); }
+.visit-list dt { font-weight: 700; }
+.visit-list dd { margin: 0; }
+.visit-list a { display: inline-block; padding: var(--space-1) 0; color: var(--accent); font-weight: 700; white-space: nowrap; transition: color 150ms ease; }
+.method-list { margin: var(--space-5) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-6); }
+.method-list a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--accent); font-size: var(--step-lg); font-weight: 700; text-decoration: none; transition: color 150ms ease; }
+.method-list a::after { content: "→"; margin-left: var(--space-2); }
+.method-list p { margin: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .method-list a:hover, .visit-list a:hover { color: var(--ink); }
+}
+.method-list a:active, .visit-list a:active { color: var(--ink); transition-duration: 0ms; }
+
+/* Location: one dark surface across the full width. */
+.home-location { color: var(--on-dark); background: var(--ink); }
+.home-location-inner { width: var(--page); margin: 0 auto; padding: var(--space-8) 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); align-items: center; }
+.home-location h2 { color: var(--on-dark); }
+.home-location-address { margin: var(--space-4) 0 0; font-size: var(--step-lg); }
+.home-location-facts { margin: var(--space-5) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); color: var(--on-dark-soft); }
+.home-location .button { margin-top: var(--space-6); }
+.home-location a:focus-visible { outline-color: var(--on-dark); }
+.button.button-on-dark { border-color: var(--on-dark); color: var(--on-dark); }
+@media (hover: hover) and (pointer: fine) {
+  .button.button-on-dark:hover { color: var(--ink); background: var(--paper); }
+}
+
+/* Draft placeholders (components/Todo.tsx). Never shipped: production builds fail on them. */
+.draft-todo { padding: 0 .2em; color: var(--ink); background: #ffe58a; }
+.draft-todo-q { font-size: var(--step-sm); font-weight: 700; }
 .about-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, .8fr); gap: clamp(2rem, 6vw, 5rem); align-items: center; }
 
 .button-row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
@@ -277,7 +320,7 @@ h3 { font-family: var(--font-sans); font-size: var(--step-lg); font-weight: 700;
   .phone-link:hover { text-decoration: underline; }
 }
 
-.site-footer { border-top: 1px solid var(--line); }
+.site-footer { background: var(--quiet); }
 .footer-inner { width: var(--page); margin: auto; padding: var(--space-6) 0; display: flex; align-items: start; justify-content: space-between; gap: 1rem; color: var(--ink-soft); font-size: var(--step-sm); }
 .footer-inner strong { color: var(--ink); }
 .footer-inner a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); }
@@ -352,8 +395,11 @@ h3 { font-family: var(--font-sans); font-size: var(--step-lg); font-weight: 700;
   .mobile-menu a { padding: .68rem 0; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 700; text-decoration: none; }
   .mobile-menu .language-mobile { color: var(--accent); }
   .two-column, .page-grid { grid-template-columns: 1fr; }
-  .home-hero { padding: var(--space-7) 1.2rem var(--space-6); gap: var(--space-6); }
-  .experience-strip { grid-template-columns: 1fr; }
+  .home-hero { padding: var(--space-7) 0 var(--space-6); gap: var(--space-6); }
+  .experience-list { grid-template-columns: 1fr; gap: var(--space-4); }
+  .home-visit, .home-location-inner { grid-template-columns: 1fr; gap: var(--space-7); }
+  .home-location-inner { padding: var(--space-7) 0; }
+  .visit-list div { grid-template-columns: 1fr; gap: 0; }
   .page-intro { padding: var(--space-7) 0 var(--space-6); }
   .practice-intro, .practice-contact-content, .about-intro { grid-template-columns: 1fr; }
   .section { padding: var(--space-7) 0; }
